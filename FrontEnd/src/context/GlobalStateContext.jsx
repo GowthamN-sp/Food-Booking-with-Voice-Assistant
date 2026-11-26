@@ -1,3 +1,4 @@
+import PropTypes from 'prop-types'
 import { createContext, useState, useEffect, useCallback, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { apiFetch } from '../config'
@@ -162,3 +163,5 @@ export const GlobalStateProvider = ({ children }) => {
 
   return <GlobalStateContext.Provider value={value}>{children}</GlobalStateContext.Provider>
 }
+
+GlobalStateProvider.propTypes = { children: PropTypes.node.isRequired }

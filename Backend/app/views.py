@@ -1,7 +1,6 @@
 """Savora API views.
 
-The legacy schema uses unmanaged MySQL tables, so all SQL is parameterized and
-schema additions live in the explicit `migrate_savora_schema` management command.
+Queries use bound parameters and portable quoting for legacy mixed-case columns.
 """
 from __future__ import annotations
 
@@ -13,15 +12,18 @@ import os
 import re
 import secrets
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
-from functools import wraps
 
 import razorpay
 from django.conf import settings
-from django.contrib.auth.hashers import check_password, make_password
+from django.contrib.auth.hashers import check_password, make_password, identify_hasher
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.core import signing
-from django.db import connection, transaction
+from django.db import connection, transaction, IntegrityError
+from .models import Users, Orders
+from .sql import catalogue_sql
+from .rate_limits import rate_limit
+from .payments import PaymentSession
 from django.http import JsonResponse, HttpResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
@@ -43,6 +45,13 @@ VALID_STATUS_TRANSITIONS = {
     "delivered": set(),
     "cancelled": set(),
 }
+
+
+def _integer(value):
+    """Accept integer JSON values or integer strings, never booleans/fractions."""
+    if isinstance(value, bool) or not re.fullmatch(r"-?\d+", str(value)):
+        raise ValueError("Expected an integer.")
+    return int(value)
 
 
 def _json_body(request):
@@ -142,7 +151,7 @@ def _food_row_to_json(columns, row):
                 break
     result["FoodID"] = int(result.get("FoodID") or 0)
     result["FoodName"] = str(result.get("FoodName") or "")
-    result["Price"] = str(result.get("Price") if result.get("Price") is not None else "")
+    result["Price"] = (f"{Decimal(str(result['Price'])):.2f}" if result.get("Price") is not None else "")
     result["Quantity"] = 0
     if result.get("IsAvailable") is None:
         result["IsAvailable"] = 1
@@ -170,7 +179,7 @@ def get_food_items(request):
             return _error("Invalid guest session.", 400)
         with connection.cursor() as cursor:
             cursor.execute(
-                "SELECT FoodID, FoodName, Description, Price, Category, ImageName, IsAvailable, Rating, Stock, TrackInventory, DateAdded FROM FoodItems ORDER BY Category, FoodName"
+                catalogue_sql("SELECT FoodID, FoodName, Description, Price, Category, ImageName, IsAvailable, Rating, Stock, TrackInventory, DateAdded FROM FoodItems ORDER BY Category, FoodName")
             )
             columns = [col[0] for col in cursor.description]
             result = [_food_row_to_json(columns, row) for row in cursor.fetchall()]
@@ -185,7 +194,7 @@ def get_food_items(request):
 
 def _read_food_catalogue():
     with connection.cursor() as cursor:
-        cursor.execute("SELECT FoodID, FoodName, Price, Category, IsAvailable, Stock, TrackInventory FROM FoodItems")
+        cursor.execute(catalogue_sql("SELECT FoodID, FoodName, Price, Category, IsAvailable, Stock, TrackInventory FROM FoodItems"))
         rows = cursor.fetchall()
     catalog = {}
     for row in rows:
@@ -208,8 +217,8 @@ def _normalise_requested_items(items, catalog):
         raw_id = item.get("FoodID", item.get("food_id", item.get("foodId")))
         raw_quantity = item.get("Quantity", item.get("quantity"))
         try:
-            food_id = int(raw_id)
-            quantity = int(raw_quantity)
+            food_id = _integer(raw_id)
+            quantity = _integer(raw_quantity)
         except (TypeError, ValueError):
             raise ValueError("Every cart item needs a valid product ID and quantity.")
         if quantity < 1 or quantity > MAX_CART_QUANTITY:
@@ -220,6 +229,8 @@ def _normalise_requested_items(items, catalog):
     lines = []
     total = Decimal("0.00")
     for food_id, quantity in combined.items():
+        if quantity > MAX_CART_QUANTITY:
+            raise ValueError(f"Quantity must be between 1 and {MAX_CART_QUANTITY}.")
         food = catalog.get(food_id)
         if not food:
             raise ValueError("One of the selected menu items no longer exists.")
@@ -250,7 +261,7 @@ def _update_cart_quantity(session_key, food_id, delta=None, absolute=None):
     with transaction.atomic():
         with connection.cursor() as cursor:
             cursor.execute(
-                "SELECT FoodID, FoodName, IsAvailable, Stock, TrackInventory FROM FoodItems WHERE FoodID = %s FOR UPDATE",
+                catalogue_sql("SELECT FoodID, FoodName, IsAvailable, Stock, TrackInventory FROM FoodItems WHERE FoodID = %s FOR UPDATE"),
                 [food_id],
             )
             food = cursor.fetchone()
@@ -273,16 +284,15 @@ def _update_cart_quantity(session_key, food_id, delta=None, absolute=None):
             if int(track_inventory or 0) == 1 and desired > int(stock or 0):
                 raise ValueError(f"Only {int(stock or 0)} portion(s) are available.")
             if rows:
-                first_id = rows[0][0]
                 cursor.execute("DELETE FROM session_carts WHERE session_id = %s AND food_id = %s", [session_key, food_id])
                 if desired:
                     cursor.execute(
-                        "INSERT INTO session_carts (session_id, food_id, quantity) VALUES (%s, %s, %s)",
+                        "INSERT INTO session_carts (session_id, food_id, quantity, created_at, updated_at) VALUES (%s, %s, %s, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)",
                         [session_key, food_id, desired],
                     )
             elif desired:
                 cursor.execute(
-                    "INSERT INTO session_carts (session_id, food_id, quantity) VALUES (%s, %s, %s)",
+                    "INSERT INTO session_carts (session_id, food_id, quantity, created_at, updated_at) VALUES (%s, %s, %s, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)",
                     [session_key, food_id, desired],
                 )
     return desired
@@ -298,7 +308,7 @@ def update_quantity(request, food_id):
     if data is None:
         return _error("Invalid JSON request.")
     try:
-        delta = int(data.get("quantity", data.get("delta")))
+        delta = _integer(data.get("quantity", data.get("delta")))
     except (TypeError, ValueError):
         return _error("Quantity change must be an integer.")
     if delta == 0 or abs(delta) > MAX_CART_QUANTITY:
@@ -322,13 +332,19 @@ def _legacy_password_check(raw_password, stored_password):
             return True, False
     except (ValueError, TypeError):
         pass
-    if isinstance(stored_password, str) and hmac.compare_digest(raw_password, stored_password):
+    try:
+        identify_hasher(stored_password)
+        return False, False
+    except (ValueError, TypeError):
+        pass
+    if isinstance(stored_password, str) and not stored_password.startswith('!') and hmac.compare_digest(raw_password, stored_password):
         return True, True
     return False, False
 
 
 @csrf_exempt
 @require_http_methods(["POST"])
+@rate_limit("auth")
 def login_user(request):
     data = _json_body(request)
     if data is None:
@@ -359,6 +375,7 @@ def login_user(request):
 
 @csrf_exempt
 @require_http_methods(["POST"])
+@rate_limit("auth")
 def signup_user(request):
     data = _json_body(request)
     if data is None:
@@ -382,13 +399,12 @@ def signup_user(request):
                 cursor.execute("SELECT user_id FROM users WHERE LOWER(email) = %s LIMIT 1", [email])
                 if cursor.fetchone():
                     return _error("An account with this email already exists.", 409)
-                cursor.execute(
-                    "INSERT INTO users (name, email, password, is_logged_in, token_version) VALUES (%s, %s, %s, 1, 0)",
-                    [name, email, make_password(password)],
-                )
-                user_id = cursor.lastrowid
+                account = Users.objects.create(name=name, email=email, password=make_password(password), is_logged_in=1)
+                user_id = account.pk
         user = {"user_id": int(user_id), "name": name, "email": email}
         return JsonResponse({"success": True, "user": user, "token": _issue_token(user_id, 0)}, status=201)
+    except IntegrityError:
+        return _error("An account with this email already exists.", 409)
     except Exception:
         logger.exception("Signup failed")
         return _error("Unable to create your account right now.", 500)
@@ -435,9 +451,16 @@ def create_order(request):
 
     key_id = os.getenv("RAZORPAY_KEY_ID", "").strip()
     key_secret = os.getenv("RAZORPAY_KEY_SECRET", "").strip()
+    if payment_method == "RAZORPAY" and settings.RAZORPAY_TEST_MODE and not key_id.startswith("rzp_test_"):
+        return _error("Portfolio payments require Razorpay TEST mode keys.", 503)
     if payment_method == "RAZORPAY" and (not _is_configured_secret(key_id) or not _is_configured_secret(key_secret)):
         return _error("Online payments are not configured. Set valid Razorpay TEST keys in the backend environment.", 503)
 
+    # Free Render has no free cron worker. Reclaim old reservations when checkout
+    # traffic resumes, in addition to startup/manual maintenance.
+    from django.core.management import call_command
+    from io import StringIO
+    call_command("expire_savora_pending_orders", minutes=30, stdout=StringIO())
     order_id = f"SAV-{secrets.token_hex(6).upper()}"
     try:
         # Lock menu rows while validating prices/stock and reserving tracked stock.
@@ -449,7 +472,7 @@ def create_order(request):
                 for line in lines:
                     if line.get("stock_reserved"):
                         cursor.execute(
-                            "UPDATE FoodItems SET Stock = Stock - %s WHERE FoodID = %s AND TrackInventory = 1 AND Stock >= %s",
+                            catalogue_sql("UPDATE FoodItems SET Stock = Stock - %s WHERE FoodID = %s AND TrackInventory = 1 AND Stock >= %s"),
                             [line["quantity"], line["food_id"], line["quantity"]],
                         )
                         if cursor.rowcount != 1:
@@ -467,8 +490,8 @@ def create_order(request):
                     """INSERT INTO orders
                     (order_id, razorpay_order_id, amount, currency, payment_method, status,
                      items, customer_details, user_id, payment_status, order_status,
-                     delivery_address, customer_phone)
-                    VALUES (%s, NULL, %s, 'INR', %s, %s, %s, %s, %s, %s, %s, %s, %s)""",
+                     delivery_address, customer_phone, created_at, updated_at)
+                    VALUES (%s, NULL, %s, 'INR', %s, %s, %s, %s, %s, %s, %s, %s, %s, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)""",
                     [order_id, f"{total:.2f}", payment_method, order_status,
                      items_json, customer_details, user["user_id"], payment_status, order_status, address, phone],
                 )
@@ -481,7 +504,7 @@ def create_order(request):
     gateway_order_id = None
     if payment_method == "RAZORPAY":
         try:
-            gateway_order = razorpay.Client(auth=(key_id, key_secret)).order.create({
+            gateway_order = razorpay.Client(auth=(key_id, key_secret), session=PaymentSession()).order.create({
                 "amount": amount_paise,
                 "currency": "INR",
                 "receipt": order_id,
@@ -510,7 +533,7 @@ def create_order(request):
 def _read_food_catalogue_for_update():
     with connection.cursor() as cursor:
         cursor.execute(
-            "SELECT FoodID, FoodName, Price, Category, IsAvailable, Stock, TrackInventory FROM FoodItems ORDER BY FoodID FOR UPDATE"
+            catalogue_sql("SELECT FoodID, FoodName, Price, Category, IsAvailable, Stock, TrackInventory FROM FoodItems ORDER BY FoodID FOR UPDATE")
         )
         rows = cursor.fetchall()
     return {
@@ -545,7 +568,7 @@ def _release_reserved_stock(items):
                 except (TypeError, ValueError):
                     food_id = quantity = 0
                 if food_id > 0 and quantity > 0:
-                    cursor.execute("UPDATE FoodItems SET Stock = Stock + %s WHERE FoodID = %s", [quantity, food_id])
+                    cursor.execute(catalogue_sql("UPDATE FoodItems SET Stock = Stock + %s WHERE FoodID = %s"), [quantity, food_id])
                 line = {**line, "stock_reserved": False}
             updated_items.append(line)
     return updated_items
@@ -554,7 +577,7 @@ def _release_reserved_stock(items):
 def _cancel_pending_order_and_release(order_id, payment_status="failed"):
     with transaction.atomic():
         with connection.cursor() as cursor:
-            cursor.execute("SELECT items, order_status, payment_status FROM orders WHERE order_id = %s FOR UPDATE", [order_id])
+            cursor.execute(catalogue_sql("SELECT items, order_status, payment_status FROM orders WHERE order_id = %s FOR UPDATE"), [order_id])
             row = cursor.fetchone()
             if not row:
                 return
@@ -585,6 +608,8 @@ def verify_payment(request):
         return _error("Payment verification details are incomplete.")
     key_id = os.getenv("RAZORPAY_KEY_ID", "").strip()
     key_secret = os.getenv("RAZORPAY_KEY_SECRET", "").strip()
+    if settings.RAZORPAY_TEST_MODE and not key_id.startswith("rzp_test_"):
+        return _error("Portfolio payments require Razorpay TEST mode keys.", 503)
     if not _is_configured_secret(key_id) or not _is_configured_secret(key_secret):
         return _error("Payment verification is not configured.", 503)
     try:
@@ -603,7 +628,7 @@ def verify_payment(request):
             return _error("The payment does not match this order.", 400)
         if saved_payment_status == "paid" and saved_payment_id == payment_id:
             return JsonResponse({"success": True, "orderId": order_id, "paymentStatus": "paid", "message": "Payment was already verified."})
-        client = razorpay.Client(auth=(key_id, key_secret))
+        client = razorpay.Client(auth=(key_id, key_secret), session=PaymentSession())
         client.utility.verify_payment_signature({
             "razorpay_order_id": gateway_order_id,
             "razorpay_payment_id": payment_id,
@@ -617,25 +642,18 @@ def verify_payment(request):
             return _error("The verified payment amount does not match the order.", 400)
         if payment.get("status") != "captured":
             return _error("Payment has not been captured yet. Please wait and refresh your orders.", 409)
-        if saved_order_status in {"cancelled", "delivered"} and saved_payment_status != "paid":
-            # Funds may have been captured after an expired/cancelled reservation. Record reality and
-            # flag manual refund/reconciliation instead of pretending the order can still be fulfilled.
-            logger.error("Captured payment for non-fulfillable Savora order %s; manual refund/review required", order_id)
-            with connection.cursor() as cursor:
-                cursor.execute(
-                    "UPDATE orders SET payment_id = %s, signature = %s, payment_status = 'paid', updated_at = CURRENT_TIMESTAMP WHERE order_id = %s AND user_id = %s",
-                    [payment_id, signature, order_id, user["user_id"]],
-                )
-            return JsonResponse({"success": True, "orderId": order_id, "paymentStatus": "paid", "orderStatus": saved_order_status, "manualRefundReview": True})
         with transaction.atomic():
-            with connection.cursor() as cursor:
-                cursor.execute(
-                    """UPDATE orders SET payment_id = %s, signature = %s,
-                       payment_status = 'paid', order_status = 'placed', status = 'placed',
-                       updated_at = CURRENT_TIMESTAMP WHERE order_id = %s AND user_id = %s""",
-                    [payment_id, signature, order_id, user["user_id"]],
-                )
-        return JsonResponse({"success": True, "orderId": order_id, "paymentStatus": "paid", "orderStatus": "placed"})
+            current = Orders.objects.select_for_update().get(order_id=order_id, user_id=user["user_id"])
+            if current.payment_status == "paid":
+                if current.payment_id != payment_id:
+                    return _error("Another payment is already recorded for this order.", 409)
+                return JsonResponse({"success": True, "orderId": order_id, "paymentStatus": "paid", "orderStatus": current.order_status})
+            manual_review = current.order_status in {"cancelled", "delivered"}
+            current.payment_id, current.signature, current.payment_status = payment_id, signature, "paid"
+            if current.order_status == "awaiting_payment":
+                current.order_status = current.status = "placed"
+            current.save(update_fields=["payment_id", "signature", "payment_status", "order_status", "status", "updated_at"])
+        return JsonResponse({"success": True, "orderId": order_id, "paymentStatus": "paid", "orderStatus": current.order_status, "manualRefundReview": manual_review})
     except razorpay.errors.SignatureVerificationError:
         return _error("Payment signature verification failed.", 400)
     except Exception:
@@ -668,7 +686,7 @@ def razorpay_webhook(request):
         with transaction.atomic():
             with connection.cursor() as cursor:
                 cursor.execute(
-                    "SELECT order_id, amount, payment_status, order_status, items FROM orders WHERE razorpay_order_id = %s LIMIT 1 FOR UPDATE",
+                    catalogue_sql("SELECT order_id, amount, payment_status, order_status, items FROM orders WHERE razorpay_order_id = %s LIMIT 1 FOR UPDATE"),
                     [gateway_order_id],
                 )
                 saved = cursor.fetchone()
@@ -773,7 +791,7 @@ def update_order_status(request, order_id):
         with transaction.atomic():
             with connection.cursor() as cursor:
                 cursor.execute(
-                    "SELECT payment_status, payment_method, order_status, items FROM orders WHERE order_id = %s LIMIT 1 FOR UPDATE",
+                    catalogue_sql("SELECT payment_status, payment_method, order_status, items FROM orders WHERE order_id = %s LIMIT 1 FOR UPDATE"),
                     [order_id],
                 )
                 row = cursor.fetchone()
@@ -807,19 +825,19 @@ def session_cart_operations(request):
         return _error("Invalid JSON request.")
     session_id = data.get("sessionId")
     try:
-        food_id = int(data.get("foodId"))
+        food_id = _integer(data.get("foodId"))
     except (TypeError, ValueError):
         return _error("Invalid menu item.")
     if not _valid_guest_session_id(session_id):
         return _error("Invalid guest session.")
     try:
         if "delta" in data:
-            delta = int(data.get("delta"))
+            delta = _integer(data.get("delta"))
             if delta == 0 or abs(delta) > MAX_CART_QUANTITY:
                 return _error("Invalid quantity change.")
             new_quantity = _update_cart_quantity(session_id, food_id, delta=delta)
         else:
-            absolute = int(data.get("quantity"))
+            absolute = _integer(data.get("quantity"))
             if absolute < 0 or absolute > MAX_CART_QUANTITY:
                 return _error("Quantity must be between 0 and 25.")
             new_quantity = _update_cart_quantity(session_id, food_id, absolute=absolute)
@@ -850,7 +868,7 @@ def transfer_session_cart(request):
     try:
         with transaction.atomic():
             with connection.cursor() as cursor:
-                cursor.execute("SELECT food_id, quantity FROM session_carts WHERE session_id = %s ORDER BY food_id FOR UPDATE", [session_id])
+                cursor.execute(catalogue_sql("SELECT food_id, quantity FROM session_carts WHERE session_id = %s ORDER BY food_id FOR UPDATE"), [session_id])
                 guest_rows = cursor.fetchall()
             for food_id, quantity in guest_rows:
                 quantity = max(0, int(quantity or 0))
@@ -882,9 +900,9 @@ def get_session_cart(request, session_id):
     try:
         with connection.cursor() as cursor:
             cursor.execute(
-                """SELECT sc.id, sc.session_id, sc.food_id, sc.quantity, f.FoodName, f.Price, f.ImageName
+                catalogue_sql("""SELECT sc.id, sc.session_id, sc.food_id, sc.quantity, f.FoodName, f.Price, f.ImageName
                    FROM session_carts sc JOIN FoodItems f ON sc.food_id = f.FoodID
-                   WHERE sc.session_id = %s ORDER BY sc.id""",
+                   WHERE sc.session_id = %s ORDER BY sc.id"""),
                 [session_id],
             )
             rows = cursor.fetchall()
@@ -919,6 +937,7 @@ def clear_session_cart(request, session_id):
 
 @csrf_exempt
 @require_http_methods(["POST"])
+@rate_limit("voice")
 def process_voice(request):
     data = _json_body(request)
     if data is None:
@@ -928,18 +947,15 @@ def process_voice(request):
         return _error("Voice transcript must contain between 1 and 500 characters.")
     foods = []
     categories = []
-    authenticated = bool(_user_from_token(request))
+    authenticated = False
     try:
+        authenticated = bool(_user_from_token(request))
         with connection.cursor() as cursor:
-            cursor.execute("SELECT FoodName, Category FROM FoodItems WHERE IsAvailable = 1")
+            cursor.execute(catalogue_sql("SELECT FoodName, Category FROM FoodItems WHERE IsAvailable = 1"))
             menu_rows = cursor.fetchall()
         foods = [str(row[0]) for row in menu_rows]
         categories = sorted({str(row[1]) for row in menu_rows if row[1]})
         fallback = _fallback_voice_command(transcript, foods, categories, authenticated)
-        api_key = os.getenv("GROQ_API_KEY", "").strip()
-        if not api_key:
-            return JsonResponse({"status": "ok", "transcript": transcript, "aiResponse": fallback})
-        client = OpenAI(api_key=api_key, base_url="https://api.groq.com/openai/v1", timeout=15.0, max_retries=1)
         system_prompt = (
             "You are Echo, a food-ordering command parser. Return one JSON object only. "
             "Allowed command values: FILTER, NAVIGATE, ORDER, REMOVE, CART_SUMMARY, ORDER_STATUS, LOGOUT, UNKNOWN. "
@@ -950,14 +966,26 @@ def process_voice(request):
             "For FILTER use only the supplied categories. For ORDER/REMOVE output items with name and quantity; do not include price."
         )
         user_prompt = json.dumps({"transcript": transcript, "food_names": foods, "categories": categories}, ensure_ascii=False)
-        response = client.chat.completions.create(
-            model=os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile"),
-            messages=[{"role": "system", "content": system_prompt}, {"role": "user", "content": user_prompt}],
-            response_format={"type": "json_object"}, temperature=0.1, max_tokens=350,
-        )
-        parsed = json.loads(response.choices[0].message.content or "{}")
-        validated = _validate_voice_command(parsed, foods, categories, authenticated)
-        return JsonResponse({"status": "ok", "transcript": transcript, "aiResponse": validated})
+        providers = []
+        if _is_configured_secret(os.getenv("GROQ_API_KEY")):
+            providers.append((os.environ["GROQ_API_KEY"], "https://api.groq.com/openai/v1", os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")))
+        if settings.ALLOW_OPENAI_FALLBACK and _is_configured_secret(os.getenv("OPENAI_API_KEY")):
+            providers.append((os.environ["OPENAI_API_KEY"], "https://api.openai.com/v1", os.getenv("OPENAI_MODEL", "gpt-4.1-mini")))
+        for api_key, base_url, model in providers:
+            try:
+                with OpenAI(api_key=api_key, base_url=base_url, timeout=12.0, max_retries=0) as client:
+                    response = client.chat.completions.create(
+                        model=model,
+                        messages=[{"role": "system", "content": system_prompt}, {"role": "user", "content": user_prompt}],
+                        response_format={"type": "json_object"}, temperature=0.1, max_completion_tokens=1024,
+                    )
+                parsed = json.loads(response.choices[0].message.content or "{}")
+                validated = _validate_voice_command(parsed, foods, categories, authenticated)
+                return JsonResponse({"status": "ok", "transcript": transcript, "aiResponse": validated})
+            except Exception as exc:
+                # Do not log provider exception text: it can contain request data.
+                logger.warning("Voice provider unavailable (%s); trying fallback", type(exc).__name__)
+        return JsonResponse({"status": "ok", "transcript": transcript, "aiResponse": fallback, "fallback": True})
     except Exception:
         logger.exception("Voice command processing failed")
         return JsonResponse({"status": "ok", "transcript": transcript, "aiResponse": _fallback_voice_command(transcript, foods, categories, authenticated)})
@@ -994,7 +1022,7 @@ def _validate_voice_command(command, foods, categories, authenticated):
                 if len(matches) == 1:
                     match = matches[0]
             try:
-                quantity = int(item.get("quantity", 1))
+                quantity = _integer(item.get("quantity", 1))
             except (TypeError, ValueError):
                 quantity = 0
             if match and 1 <= quantity <= 10:
@@ -1018,6 +1046,10 @@ def _fallback_voice_command(transcript, foods, categories, authenticated):
     if any(word in text for word in ("logout", "log out", "sign out")):
         return {"command": "LOGOUT", "response": "Signing you out."} if authenticated else {"command": "UNKNOWN", "response": "You are not signed in."}
     nav = [("about", "/about"), ("login", "/login"), ("sign in", "/login"), ("cart", "/cart"), ("orders", "/orders"), ("profile", "/profile"), ("home", "/"), ("menu", "/#items")]
+    if "cart" in text and any(w in text for w in ("total", "summary", "how much", "what is in")):
+        return {"command": "CART_SUMMARY", "response": "I will read your cart summary."}
+    if "order" in text and any(w in text for w in ("status", "track", "where")):
+        return _validate_voice_command({"command": "ORDER_STATUS"}, foods, categories, authenticated)
     for phrase, path in nav:
         if phrase in text and any(w in text for w in ("go", "open", "show", "take", "navigate", "page", "my")):
             page = {"/": "home", "/about": "about", "/login": "login", "/cart": "cart", "/orders": "orders", "/profile": "profile", "/#items": "menu"}[path]
@@ -1035,7 +1067,7 @@ def _fallback_voice_command(transcript, foods, categories, authenticated):
         if len(matches) == 1:
             numbers = re.findall(r"\b(?:one|two|three|four|five|\d+)\b", text)
             word_to_num = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5}
-            quantity = word_to_num.get(numbers[0], int(numbers[0]) if numbers and numbers[0].isdigit() else 1)
+            quantity = (word_to_num.get(numbers[0], int(numbers[0]) if numbers[0].isdigit() else 1) if numbers else 1)
             return {"command": action, "items": [{"name": matches[0], "quantity": min(10, max(1, quantity))}], "response": "I'll update your cart."}
     return {"command": "UNKNOWN", "response": "Voice AI isn't configured or I couldn't match that command. You can still browse and order using the menu."}
 
@@ -1048,14 +1080,12 @@ def health_check(request):
         with connection.cursor() as cursor:
             cursor.execute("SELECT 1")
             cursor.fetchone()
-            cursor.execute("SHOW COLUMNS FROM orders")
-            columns = {row[0].lower() for row in cursor.fetchall()}
-            cursor.execute("SHOW COLUMNS FROM users")
-            user_columns = {row[0].lower() for row in cursor.fetchall()}
-            cursor.execute("SHOW COLUMNS FROM session_carts")
-            cart_columns = {row[0].lower() for row in cursor.fetchall()}
-            cursor.execute("SHOW COLUMNS FROM FoodItems")
-            food_columns = {row[0].lower() for row in cursor.fetchall()}
+            def columns_for(table):
+                return {col.name.lower() for col in connection.introspection.get_table_description(cursor, table)}
+            columns = columns_for("orders")
+            user_columns = columns_for("users")
+            cart_columns = columns_for("session_carts")
+            food_columns = columns_for("FoodItems")
         required = {"user_id", "payment_status", "order_status", "delivery_address", "customer_phone", "razorpay_order_id", "currency"}
         missing = sorted(required - columns)
         if "token_version" not in user_columns:

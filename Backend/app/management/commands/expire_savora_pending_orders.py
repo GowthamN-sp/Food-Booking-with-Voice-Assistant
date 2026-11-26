@@ -6,7 +6,10 @@ tracked stock: python manage.py expire_savora_pending_orders --minutes 30
 from django.core.management.base import BaseCommand
 from django.db import connection, transaction
 from app.views import _load_order_items, _release_reserved_stock
+from app.sql import catalogue_sql
 import json
+from datetime import timedelta
+from django.utils import timezone
 
 class Command(BaseCommand):
     help = "Expire abandoned pending Razorpay orders and release reserved stock."
@@ -21,8 +24,8 @@ class Command(BaseCommand):
                 """SELECT order_id, items FROM orders
                    WHERE payment_method = 'RAZORPAY' AND payment_status = 'pending'
                      AND order_status = 'awaiting_payment'
-                     AND created_at < DATE_SUB(CURRENT_TIMESTAMP, INTERVAL %s MINUTE)""",
-                [minutes],
+                     AND created_at < %s ORDER BY created_at LIMIT 100""",
+                [timezone.now() - timedelta(minutes=minutes)],
             )
             candidates = cursor.fetchall()
         expired = 0
@@ -30,7 +33,7 @@ class Command(BaseCommand):
             with transaction.atomic():
                 with connection.cursor() as cursor:
                     cursor.execute(
-                        "SELECT items, payment_status, order_status FROM orders WHERE order_id = %s FOR UPDATE",
+                        catalogue_sql("SELECT items, payment_status, order_status FROM orders WHERE order_id = %s FOR UPDATE"),
                         [order_id],
                     )
                     row = cursor.fetchone()

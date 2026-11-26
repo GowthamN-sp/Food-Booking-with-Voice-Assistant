@@ -1,5 +1,6 @@
 from django.core.management.base import BaseCommand
-from django.db import connection
+from django.db import transaction
+from app.models import FoodItems
 
 FOOD_ITEMS = [
     {
@@ -145,36 +146,17 @@ FOOD_ITEMS = [
 ]
 
 class Command(BaseCommand):
-    help = "Seed Savora with additional food items."
+    help = "Idempotently add bundled menu items and their categories; preserve existing rows."
 
+    @transaction.atomic
     def handle(self, *args, **options):
         inserted = 0
-        skipped = 0
-
-        with connection.cursor() as cursor:
-            for item in FOOD_ITEMS:
-                cursor.execute(
-                    "SELECT FoodID FROM FoodItems WHERE FoodName = %s LIMIT 1",
-                    [item["name"]],
-                )
-                if cursor.fetchone():
-                    skipped += 1
-                    continue
-
-                cursor.execute(
-                    """
-                    INSERT INTO FoodItems
-                        (FoodName, Description, Price, Category, ImageName,
-                         IsAvailable, DateAdded, Quantity, Stock, TrackInventory)
-                    VALUES (%s, %s, %s, %s, %s, 1, NOW(), 0, 100, 1)
-                    """,
-                    [
-                        item["name"], item["description"], item["price"],
-                        item["category"], item["image"]
-                    ],
-                )
-                inserted += 1
-
-        self.stdout.write(self.style.SUCCESS(
-            f"Savora menu seed complete: {inserted} added, {skipped} already existed."
-        ))
+        for item in FOOD_ITEMS:
+            if FoodItems.objects.filter(foodname__iexact=item["name"]).exists():
+                continue
+            FoodItems.objects.create(
+                foodname=item["name"], description=item["description"], price=item["price"],
+                category=item["category"], imagename=item["image"], stock=100, trackinventory=1,
+            )
+            inserted += 1
+        self.stdout.write(self.style.SUCCESS(f"Menu seed: {inserted} added, {len(FOOD_ITEMS) - inserted} preserved."))

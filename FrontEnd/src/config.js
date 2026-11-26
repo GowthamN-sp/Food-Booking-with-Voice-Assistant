@@ -1,4 +1,4 @@
-export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000').replace(/\/$/, '')
+export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? 'http://localhost:8000' : '')).replace(/\/$/, '')
 
 export const apiUrl = (path = '/') => {
   const normalizedPath = path.startsWith('/') ? path : `/${path}`
@@ -13,5 +13,5 @@ export const apiFetch = (path = '/', options = {}) => {
   if (options.body && !(options.body instanceof FormData) && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json')
   }
-  return fetch(apiUrl(path), { ...options, headers })
+  return fetch(apiUrl(path), { ...options, credentials: 'omit', headers, signal: options.signal || AbortSignal.timeout(90000) })
 }

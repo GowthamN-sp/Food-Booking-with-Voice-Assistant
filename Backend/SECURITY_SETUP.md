@@ -1,3 +1,5 @@
+> Historical reference. Current deployment, security and database instructions are in [the main README](../README.md). Use normal migrations for fresh PostgreSQL/MySQL databases; never copy old credential examples.
+
 # Savora security setup and status
 
 This file documents the security controls implemented in the patched source; it is not a guarantee that a deployment has been audited or is production-ready.

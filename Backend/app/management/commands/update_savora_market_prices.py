@@ -11,6 +11,7 @@ from decimal import Decimal
 import re
 from django.core.management.base import BaseCommand
 from django.db import connection, transaction
+from app.sql import catalogue_sql
 
 EXACT_PRICES = {
     "margherita pizza": Decimal("199.00"),
@@ -112,7 +113,7 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         apply = bool(options["apply"])
         with connection.cursor() as cursor:
-            cursor.execute("SELECT FoodID, FoodName, Category, Price FROM FoodItems ORDER BY Category, FoodName")
+            cursor.execute(catalogue_sql("SELECT FoodID, FoodName, Category, Price FROM FoodItems ORDER BY Category, FoodName"))
             rows = cursor.fetchall()
         proposals = []
         skipped = []
@@ -133,7 +134,7 @@ class Command(BaseCommand):
             with transaction.atomic():
                 with connection.cursor() as cursor:
                     for food_id, _name, _old, new, _reason in proposals:
-                        cursor.execute("UPDATE FoodItems SET Price = %s WHERE FoodID = %s", [f"{new:.2f}", food_id])
+                        cursor.execute(catalogue_sql("UPDATE FoodItems SET Price = %s WHERE FoodID = %s"), [f"{new:.2f}", food_id])
         self.stdout.write(self.style.SUCCESS(f"Classified {len(proposals)} of {len(rows)} current menu items."))
         if skipped:
             self.stdout.write(self.style.WARNING("Manual pricing needed for: " + ", ".join(f"#{i} {n} [{c}]" for i, n, c, _p in skipped)))

@@ -1,3 +1,5 @@
+> Historical reference. Current deployment, security and database instructions are in [the main README](../README.md). Use normal migrations for fresh PostgreSQL/MySQL databases; never copy old credential examples.
+
 # Savora quick reference
 
 ## Local setup

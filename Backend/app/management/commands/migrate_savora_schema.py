@@ -35,6 +35,8 @@ class Command(BaseCommand):
     help = "Safely prepare legacy MySQL tables for Savora auth, cart, orders and payments."
 
     def handle(self, *args, **options):
+        if connection.vendor != "mysql":
+            raise CommandError("Legacy MySQL upgrade only. Use manage.py migrate for PostgreSQL or a fresh database.")
         with connection.cursor() as cursor:
             cursor.execute("SHOW TABLES LIKE 'users'")
             if not cursor.fetchone():

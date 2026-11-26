@@ -1,48 +1,14 @@
 # Savora Django API
 
-Backend for the Savora food-ordering portfolio application. The API uses Django, MySQL, signed expiring bearer tokens, a Groq-compatible OpenAI client for optional voice intent parsing, and Razorpay for online payments.
+Django 5.2 LTS, local MySQL or PostgreSQL selected by DATABASE_URL, signed bearer auth, Groq voice parsing and Razorpay test payments.
 
-## Prerequisites
+Follow the exact [local setup and production guide](../README.md). Install `requirements-local.txt` for MySQL or `requirements.txt` for PostgreSQL/Render. Keep `.env` private. `build.sh` installs dependencies/collects static files; `start.sh` migrates, imports/seeds if configured, expires old reservations and starts Gunicorn.
 
-- Python 3.11 or 3.12
-- MySQL 8.x (or a compatible MySQL deployment)
-- Node.js/npm for the separate Vite frontend
-- Razorpay Test Mode credentials only for payment testing
+For a new database run `python manage.py migrate`. For an existing legacy MySQL schema, back up first, run `python manage.py migrate_savora_schema`, then `python manage.py migrate`. No schema changes were made to your original database during validation.
 
-## Local setup on Windows PowerShell
+Menu export/import: `python manage.py menu_data export exports/menu.json`, then preview with `python manage.py menu_data import exports/menu.json`; add `--apply` to import into the selected database. Review conflicts rather than overwriting existing dishes. The original menu snapshot is `fixtures/menu.json`.
 
-```powershell
-py -3.11 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-Copy-Item .env.example .env
-python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
-```
-
-Edit `.env` with the generated `DJANGO_SECRET_KEY`, local MySQL credentials, and exact frontend origin. Keep `DEBUG=True` only for local development. `.env` is ignored by Git and must never be committed.
-
-## Existing database and schema
-
-This project started with legacy MySQL tables. The Django model declarations remain `managed = False` to avoid accidentally replacing existing data. Before using this patch with your database:
-
-1. Back up the database.
-2. Inspect table/column names in the backup and confirm `users`, `FoodItems`, and `orders` match the expected legacy schema.
-3. Run `python manage.py migrate_savora_schema`.
-4. Run `python manage.py check` and `python manage.py test app`.
-5. Check `http://localhost:8000/health/`; proceed only if it returns `status: ok` and `schemaReady: true`.
-
-The compatibility migration adds required columns and cart storage, and attempts to backfill order ownership only when it can read a `user_id` from legacy `customer_details`. Review unowned legacy orders manually. Do not run a production migration without a verified backup.
-
-## Menu pricing
-
-Run `python manage.py update_savora_market_prices` to preview indicative demo prices. It does not write changes unless `--apply` is supplied. These values are not live market quotes or a profitability calculation: validate the actual dish/portion, supplier costs, taxes and delivery-platform commission. Unclassified items remain unchanged for manual review. Back up the database and approve every proposed value before running `python manage.py update_savora_market_prices --apply`.
-
-## Run the API
-
-```powershell
-python manage.py runserver 127.0.0.1:8000
-```
+Tests: `python manage.py test app --settings=Backend.test_settings --noinput`. This does not read `.env`. Use a disposable server via TEST_DATABASE_URL for real PostgreSQL/MySQL coverage. Never use a production role for test database creation.
 
 ## Main endpoints
 
@@ -58,18 +24,3 @@ python manage.py runserver 127.0.0.1:8000
 - `GET /orders/<user_id>/` — authenticated owner's orders
 - `POST /update-order-status/<order_id>/` — admin-email-restricted fulfillment update
 - `POST /voice/` — validated voice command interpretation; rule-based fallback works without Groq
-
-## Security notes
-
-- API auth uses a signed, expiring bearer token; logout increments a token version to revoke older tokens. This is a compact legacy-compatible approach, not a substitute for a full security review.
-- The compatibility migration hashes legacy plaintext password values in-place; the existing login code retains a fallback for recovery if migration has not completed. Remove that fallback once all account records are confirmed migrated.
-- Set `SAVORA_ADMIN_EMAILS` only to trusted, controlled email addresses.
-- Keep Razorpay Key Secret and webhook secret on the backend, never in `VITE_*` variables.
-- Rate-limit login/signup and voice endpoints at the reverse proxy/host. Use HTTPS, exact `ALLOWED_HOSTS`, exact `CORS_ALLOWED_ORIGINS`, secure deployment settings, database backups and monitoring.
-- Do not accept a payment as successful based only on a frontend callback. Verify the signature, saved gateway order, amount/currency and captured status; configure signed webhooks in Razorpay Test Mode.
-
-## Deployment
-
-Set environment variables in the host dashboard, including `DJANGO_SECRET_KEY`, `DEBUG=False`, `ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS`, DB settings, and optional Groq/Razorpay settings. Run with a WSGI server from this directory, e.g. `gunicorn Backend.wsgi:application --bind 0.0.0.0:${PORT:-8000}`. Use the platform's supported way to schedule `python manage.py expire_savora_pending_orders --minutes 30` every 10 minutes so abandoned payment reservations do not remain indefinitely.
-
-**Release status:** source repairs and static Python syntax checks do not prove deployment readiness. Test against a backup/restored MySQL database and Razorpay Test Mode before deploying or accepting real payments.

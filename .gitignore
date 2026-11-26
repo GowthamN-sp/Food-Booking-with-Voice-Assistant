@@ -30,3 +30,8 @@ coverage/
 
 # Patch safety backups
 .savora-patch-backups/
+
+!**/.env.*.example
+.tools/
+exports/
+staticfiles/
