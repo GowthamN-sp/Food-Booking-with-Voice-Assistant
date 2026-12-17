@@ -4,7 +4,7 @@ set -o nounset
 set -o pipefail
 # Render Free has no pre-deploy command or shell. Run migrations before listening.
 python manage.py migrate --noinput
-if [[ -n "${MENU_IMPORT_FILE:-}" ]]; then
+if [[ "${APPLY_MENU_IMPORT:-false}" == "true" && -n "${MENU_IMPORT_FILE:-}" ]]; then
   python manage.py menu_data import "$MENU_IMPORT_FILE" --apply
 elif [[ "${SEED_MENU:-false}" == "true" ]]; then
   python manage.py seed_food_items

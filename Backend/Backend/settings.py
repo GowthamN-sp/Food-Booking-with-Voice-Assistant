@@ -50,6 +50,14 @@ WSGI_APPLICATION = "Backend.wsgi.application"
 ASGI_APPLICATION = "Backend.asgi.application"
 
 CORS_ALLOWED_ORIGINS = [origin.strip().rstrip("/") for origin in os.getenv("CORS_ALLOWED_ORIGINS", "http://localhost:5173").split(",") if origin.strip()]
+if DEBUG:
+    # Vite uses 5174 when another local frontend already occupies 5173.
+    # Keep this development allowance restricted to explicit loopback origins.
+    for host in ("localhost", "127.0.0.1"):
+        for port in (5173, 5174):
+            origin = f"http://{host}:{port}"
+            if origin not in CORS_ALLOWED_ORIGINS:
+                CORS_ALLOWED_ORIGINS.append(origin)
 CORS_ALLOW_ALL_ORIGINS = os.getenv("CORS_ALLOW_ALL_ORIGINS", "False").strip().lower() == "true"
 if not DEBUG and (CORS_ALLOW_ALL_ORIGINS or "*" in ALLOWED_HOSTS):
     raise ImproperlyConfigured("Production requires exact allowed hosts and CORS origins.")

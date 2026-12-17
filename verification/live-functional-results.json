@@ -1,0 +1,35 @@
+{
+  "scope": "live Django and Groq guest session",
+  "flows": [
+    {
+      "name": "Live budget response is clean and has menu cards",
+      "pass": true,
+      "details": "Here\u2019s a meal that fits your budget:Subtotal: \u20b9159.00 (delivery not included)All items are available. If you need more details (ingredients, allergens, etc.) let me know!"
+    },
+    {
+      "name": "Live Echo card updates cart",
+      "pass": true,
+      "details": "Margherita Pizza"
+    },
+    {
+      "name": "Live Echo adds two different dishes in one request",
+      "pass": true,
+      "details": "Your cart now contains 2 Margherita Pizzas and 1 Obbattu."
+    },
+    {
+      "name": "Live cart total matches API quantities and prices",
+      "pass": true,
+      "details": {
+        "expected": 250,
+        "rendered": 250
+      }
+    },
+    {
+      "name": "Live cart removal returns to empty state",
+      "pass": true
+    }
+  ],
+  "started": "2026-12-15T17:05:03.584Z",
+  "phase": "complete",
+  "finished": "2026-12-15T17:05:58.517Z"
+}

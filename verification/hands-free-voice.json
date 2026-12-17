@@ -1,0 +1,30 @@
+{
+  "feature": "Hands-free Hey Echo wake phrase across Savora routes",
+  "wake_phrases": [
+    "Hey Echo",
+    "Hi Echo",
+    "Okay Echo",
+    "OK Echo"
+  ],
+  "activation": "Explicit Enable hands-free action and browser microphone permission per page session",
+  "unit_tests_passed": 23,
+  "browser_simulation_checks_passed": 13,
+  "browser_runtime_errors": [],
+  "browser_command_requests": [
+    "find pizza",
+    "show my cart",
+    "find dosa"
+  ],
+  "lint": "passed with no warnings",
+  "build": "passed using local VITE_API_BASE_URL=http://localhost:8000",
+  "live_ui": "Verified Enable hands-free control and existing Echo/manual input on localhost:5174/echo",
+  "acoustic_microphone_test": "Requires the user to enable microphone access and speak; browser integration uses simulated speech",
+  "behavior": [
+    "Waits for wake phrase; ambient transcripts are not sent to Savora",
+    "Restarts after normal browser recognition end",
+    "Pauses for Echo requests, spoken replies and hidden tabs",
+    "Shares one recognizer with manual menu and Echo microphones",
+    "Stops on permission denial or repeated network failure",
+    "Turn off releases microphone; page reload leaves hands-free off"
+  ]
+}

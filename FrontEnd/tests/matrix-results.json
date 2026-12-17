@@ -1,0 +1,805 @@
+[
+  {
+    "route": "/",
+    "width": 320,
+    "pass": true,
+    "scrollWidth": 305,
+    "viewport": 320,
+    "offenders": []
+  },
+  {
+    "route": "/menu",
+    "width": 320,
+    "pass": true,
+    "scrollWidth": 305,
+    "viewport": 320,
+    "offenders": []
+  },
+  {
+    "route": "/food/1",
+    "width": 320,
+    "pass": true,
+    "scrollWidth": 305,
+    "viewport": 320,
+    "offenders": []
+  },
+  {
+    "route": "/favorites",
+    "width": 320,
+    "pass": true,
+    "scrollWidth": 305,
+    "viewport": 320,
+    "offenders": []
+  },
+  {
+    "route": "/echo",
+    "width": 320,
+    "pass": true,
+    "scrollWidth": 305,
+    "viewport": 320,
+    "offenders": []
+  },
+  {
+    "route": "/cart",
+    "width": 320,
+    "pass": true,
+    "scrollWidth": 305,
+    "viewport": 320,
+    "offenders": []
+  },
+  {
+    "route": "/login",
+    "width": 320,
+    "pass": true,
+    "scrollWidth": 305,
+    "viewport": 320,
+    "offenders": []
+  },
+  {
+    "route": "/addresses",
+    "width": 320,
+    "pass": true,
+    "scrollWidth": 305,
+    "viewport": 320,
+    "offenders": []
+  },
+  {
+    "route": "/profile",
+    "width": 320,
+    "pass": true,
+    "scrollWidth": 305,
+    "viewport": 320,
+    "offenders": []
+  },
+  {
+    "route": "/orders",
+    "width": 320,
+    "pass": true,
+    "scrollWidth": 305,
+    "viewport": 320,
+    "offenders": []
+  },
+  {
+    "route": "/about",
+    "width": 320,
+    "pass": true,
+    "scrollWidth": 305,
+    "viewport": 320,
+    "offenders": []
+  },
+  {
+    "route": "/",
+    "width": 375,
+    "pass": true,
+    "scrollWidth": 360,
+    "viewport": 375,
+    "offenders": []
+  },
+  {
+    "route": "/menu",
+    "width": 375,
+    "pass": true,
+    "scrollWidth": 360,
+    "viewport": 375,
+    "offenders": []
+  },
+  {
+    "route": "/food/1",
+    "width": 375,
+    "pass": true,
+    "scrollWidth": 360,
+    "viewport": 375,
+    "offenders": []
+  },
+  {
+    "route": "/favorites",
+    "width": 375,
+    "pass": true,
+    "scrollWidth": 360,
+    "viewport": 375,
+    "offenders": []
+  },
+  {
+    "route": "/echo",
+    "width": 375,
+    "pass": true,
+    "scrollWidth": 360,
+    "viewport": 375,
+    "offenders": []
+  },
+  {
+    "route": "/cart",
+    "width": 375,
+    "pass": true,
+    "scrollWidth": 360,
+    "viewport": 375,
+    "offenders": []
+  },
+  {
+    "route": "/login",
+    "width": 375,
+    "pass": true,
+    "scrollWidth": 360,
+    "viewport": 375,
+    "offenders": []
+  },
+  {
+    "route": "/addresses",
+    "width": 375,
+    "pass": true,
+    "scrollWidth": 360,
+    "viewport": 375,
+    "offenders": []
+  },
+  {
+    "route": "/profile",
+    "width": 375,
+    "pass": true,
+    "scrollWidth": 360,
+    "viewport": 375,
+    "offenders": []
+  },
+  {
+    "route": "/orders",
+    "width": 375,
+    "pass": true,
+    "scrollWidth": 360,
+    "viewport": 375,
+    "offenders": []
+  },
+  {
+    "route": "/about",
+    "width": 375,
+    "pass": true,
+    "scrollWidth": 360,
+    "viewport": 375,
+    "offenders": []
+  },
+  {
+    "route": "/",
+    "width": 390,
+    "pass": true,
+    "scrollWidth": 375,
+    "viewport": 390,
+    "offenders": [],
+    "footerClear": true
+  },
+  {
+    "route": "/menu",
+    "width": 390,
+    "pass": true,
+    "scrollWidth": 375,
+    "viewport": 390,
+    "offenders": [],
+    "footerClear": true
+  },
+  {
+    "route": "/food/1",
+    "width": 390,
+    "pass": true,
+    "scrollWidth": 375,
+    "viewport": 390,
+    "offenders": [],
+    "footerClear": true
+  },
+  {
+    "route": "/favorites",
+    "width": 390,
+    "pass": true,
+    "scrollWidth": 375,
+    "viewport": 390,
+    "offenders": [],
+    "footerClear": true
+  },
+  {
+    "route": "/echo",
+    "width": 390,
+    "pass": true,
+    "scrollWidth": 375,
+    "viewport": 390,
+    "offenders": [],
+    "footerClear": true
+  },
+  {
+    "route": "/cart",
+    "width": 390,
+    "pass": true,
+    "scrollWidth": 375,
+    "viewport": 390,
+    "offenders": [],
+    "footerClear": true
+  },
+  {
+    "route": "/login",
+    "width": 390,
+    "pass": true,
+    "scrollWidth": 375,
+    "viewport": 390,
+    "offenders": [],
+    "footerClear": true
+  },
+  {
+    "route": "/addresses",
+    "width": 390,
+    "pass": true,
+    "scrollWidth": 375,
+    "viewport": 390,
+    "offenders": [],
+    "footerClear": true
+  },
+  {
+    "route": "/profile",
+    "width": 390,
+    "pass": true,
+    "scrollWidth": 375,
+    "viewport": 390,
+    "offenders": [],
+    "footerClear": true
+  },
+  {
+    "route": "/orders",
+    "width": 390,
+    "pass": true,
+    "scrollWidth": 375,
+    "viewport": 390,
+    "offenders": [],
+    "footerClear": true
+  },
+  {
+    "route": "/about",
+    "width": 390,
+    "pass": true,
+    "scrollWidth": 375,
+    "viewport": 390,
+    "offenders": [],
+    "footerClear": true
+  },
+  {
+    "route": "/",
+    "width": 430,
+    "pass": true,
+    "scrollWidth": 415,
+    "viewport": 430,
+    "offenders": []
+  },
+  {
+    "route": "/menu",
+    "width": 430,
+    "pass": true,
+    "scrollWidth": 415,
+    "viewport": 430,
+    "offenders": []
+  },
+  {
+    "route": "/food/1",
+    "width": 430,
+    "pass": true,
+    "scrollWidth": 415,
+    "viewport": 430,
+    "offenders": []
+  },
+  {
+    "route": "/favorites",
+    "width": 430,
+    "pass": true,
+    "scrollWidth": 415,
+    "viewport": 430,
+    "offenders": []
+  },
+  {
+    "route": "/echo",
+    "width": 430,
+    "pass": true,
+    "scrollWidth": 415,
+    "viewport": 430,
+    "offenders": []
+  },
+  {
+    "route": "/cart",
+    "width": 430,
+    "pass": true,
+    "scrollWidth": 415,
+    "viewport": 430,
+    "offenders": []
+  },
+  {
+    "route": "/login",
+    "width": 430,
+    "pass": true,
+    "scrollWidth": 415,
+    "viewport": 430,
+    "offenders": []
+  },
+  {
+    "route": "/addresses",
+    "width": 430,
+    "pass": true,
+    "scrollWidth": 415,
+    "viewport": 430,
+    "offenders": []
+  },
+  {
+    "route": "/profile",
+    "width": 430,
+    "pass": true,
+    "scrollWidth": 415,
+    "viewport": 430,
+    "offenders": []
+  },
+  {
+    "route": "/orders",
+    "width": 430,
+    "pass": true,
+    "scrollWidth": 415,
+    "viewport": 430,
+    "offenders": []
+  },
+  {
+    "route": "/about",
+    "width": 430,
+    "pass": true,
+    "scrollWidth": 415,
+    "viewport": 430,
+    "offenders": []
+  },
+  {
+    "route": "/",
+    "width": 768,
+    "pass": true,
+    "scrollWidth": 753,
+    "viewport": 768,
+    "offenders": []
+  },
+  {
+    "route": "/menu",
+    "width": 768,
+    "pass": true,
+    "scrollWidth": 753,
+    "viewport": 768,
+    "offenders": []
+  },
+  {
+    "route": "/food/1",
+    "width": 768,
+    "pass": true,
+    "scrollWidth": 753,
+    "viewport": 768,
+    "offenders": []
+  },
+  {
+    "route": "/favorites",
+    "width": 768,
+    "pass": true,
+    "scrollWidth": 753,
+    "viewport": 768,
+    "offenders": []
+  },
+  {
+    "route": "/echo",
+    "width": 768,
+    "pass": true,
+    "scrollWidth": 753,
+    "viewport": 768,
+    "offenders": []
+  },
+  {
+    "route": "/cart",
+    "width": 768,
+    "pass": true,
+    "scrollWidth": 753,
+    "viewport": 768,
+    "offenders": []
+  },
+  {
+    "route": "/login",
+    "width": 768,
+    "pass": true,
+    "scrollWidth": 753,
+    "viewport": 768,
+    "offenders": []
+  },
+  {
+    "route": "/addresses",
+    "width": 768,
+    "pass": true,
+    "scrollWidth": 753,
+    "viewport": 768,
+    "offenders": []
+  },
+  {
+    "route": "/profile",
+    "width": 768,
+    "pass": true,
+    "scrollWidth": 753,
+    "viewport": 768,
+    "offenders": []
+  },
+  {
+    "route": "/orders",
+    "width": 768,
+    "pass": true,
+    "scrollWidth": 753,
+    "viewport": 768,
+    "offenders": []
+  },
+  {
+    "route": "/about",
+    "width": 768,
+    "pass": true,
+    "scrollWidth": 753,
+    "viewport": 768,
+    "offenders": []
+  },
+  {
+    "route": "/",
+    "width": 1024,
+    "pass": true,
+    "scrollWidth": 1009,
+    "viewport": 1024,
+    "offenders": []
+  },
+  {
+    "route": "/menu",
+    "width": 1024,
+    "pass": true,
+    "scrollWidth": 1009,
+    "viewport": 1024,
+    "offenders": []
+  },
+  {
+    "route": "/food/1",
+    "width": 1024,
+    "pass": true,
+    "scrollWidth": 1009,
+    "viewport": 1024,
+    "offenders": []
+  },
+  {
+    "route": "/favorites",
+    "width": 1024,
+    "pass": true,
+    "scrollWidth": 1009,
+    "viewport": 1024,
+    "offenders": []
+  },
+  {
+    "route": "/echo",
+    "width": 1024,
+    "pass": true,
+    "scrollWidth": 1009,
+    "viewport": 1024,
+    "offenders": []
+  },
+  {
+    "route": "/cart",
+    "width": 1024,
+    "pass": true,
+    "scrollWidth": 1009,
+    "viewport": 1024,
+    "offenders": []
+  },
+  {
+    "route": "/login",
+    "width": 1024,
+    "pass": true,
+    "scrollWidth": 1009,
+    "viewport": 1024,
+    "offenders": []
+  },
+  {
+    "route": "/addresses",
+    "width": 1024,
+    "pass": true,
+    "scrollWidth": 1009,
+    "viewport": 1024,
+    "offenders": []
+  },
+  {
+    "route": "/profile",
+    "width": 1024,
+    "pass": true,
+    "scrollWidth": 1009,
+    "viewport": 1024,
+    "offenders": []
+  },
+  {
+    "route": "/orders",
+    "width": 1024,
+    "pass": true,
+    "scrollWidth": 1009,
+    "viewport": 1024,
+    "offenders": []
+  },
+  {
+    "route": "/about",
+    "width": 1024,
+    "pass": true,
+    "scrollWidth": 1009,
+    "viewport": 1024,
+    "offenders": []
+  },
+  {
+    "route": "/",
+    "width": 1280,
+    "pass": true,
+    "scrollWidth": 1265,
+    "viewport": 1280,
+    "offenders": []
+  },
+  {
+    "route": "/menu",
+    "width": 1280,
+    "pass": true,
+    "scrollWidth": 1265,
+    "viewport": 1280,
+    "offenders": []
+  },
+  {
+    "route": "/food/1",
+    "width": 1280,
+    "pass": true,
+    "scrollWidth": 1265,
+    "viewport": 1280,
+    "offenders": []
+  },
+  {
+    "route": "/favorites",
+    "width": 1280,
+    "pass": true,
+    "scrollWidth": 1265,
+    "viewport": 1280,
+    "offenders": []
+  },
+  {
+    "route": "/echo",
+    "width": 1280,
+    "pass": true,
+    "scrollWidth": 1265,
+    "viewport": 1280,
+    "offenders": []
+  },
+  {
+    "route": "/cart",
+    "width": 1280,
+    "pass": true,
+    "scrollWidth": 1265,
+    "viewport": 1280,
+    "offenders": []
+  },
+  {
+    "route": "/login",
+    "width": 1280,
+    "pass": true,
+    "scrollWidth": 1265,
+    "viewport": 1280,
+    "offenders": []
+  },
+  {
+    "route": "/addresses",
+    "width": 1280,
+    "pass": true,
+    "scrollWidth": 1265,
+    "viewport": 1280,
+    "offenders": []
+  },
+  {
+    "route": "/profile",
+    "width": 1280,
+    "pass": true,
+    "scrollWidth": 1265,
+    "viewport": 1280,
+    "offenders": []
+  },
+  {
+    "route": "/orders",
+    "width": 1280,
+    "pass": true,
+    "scrollWidth": 1265,
+    "viewport": 1280,
+    "offenders": []
+  },
+  {
+    "route": "/about",
+    "width": 1280,
+    "pass": true,
+    "scrollWidth": 1265,
+    "viewport": 1280,
+    "offenders": []
+  },
+  {
+    "route": "/",
+    "width": 1440,
+    "pass": true,
+    "scrollWidth": 1425,
+    "viewport": 1440,
+    "offenders": []
+  },
+  {
+    "route": "/menu",
+    "width": 1440,
+    "pass": true,
+    "scrollWidth": 1425,
+    "viewport": 1440,
+    "offenders": []
+  },
+  {
+    "route": "/food/1",
+    "width": 1440,
+    "pass": true,
+    "scrollWidth": 1425,
+    "viewport": 1440,
+    "offenders": []
+  },
+  {
+    "route": "/favorites",
+    "width": 1440,
+    "pass": true,
+    "scrollWidth": 1425,
+    "viewport": 1440,
+    "offenders": []
+  },
+  {
+    "route": "/echo",
+    "width": 1440,
+    "pass": true,
+    "scrollWidth": 1425,
+    "viewport": 1440,
+    "offenders": []
+  },
+  {
+    "route": "/cart",
+    "width": 1440,
+    "pass": true,
+    "scrollWidth": 1425,
+    "viewport": 1440,
+    "offenders": []
+  },
+  {
+    "route": "/login",
+    "width": 1440,
+    "pass": true,
+    "scrollWidth": 1425,
+    "viewport": 1440,
+    "offenders": []
+  },
+  {
+    "route": "/addresses",
+    "width": 1440,
+    "pass": true,
+    "scrollWidth": 1425,
+    "viewport": 1440,
+    "offenders": []
+  },
+  {
+    "route": "/profile",
+    "width": 1440,
+    "pass": true,
+    "scrollWidth": 1425,
+    "viewport": 1440,
+    "offenders": []
+  },
+  {
+    "route": "/orders",
+    "width": 1440,
+    "pass": true,
+    "scrollWidth": 1425,
+    "viewport": 1440,
+    "offenders": []
+  },
+  {
+    "route": "/about",
+    "width": 1440,
+    "pass": true,
+    "scrollWidth": 1425,
+    "viewport": 1440,
+    "offenders": []
+  },
+  {
+    "route": "/",
+    "width": 1920,
+    "pass": true,
+    "scrollWidth": 1905,
+    "viewport": 1920,
+    "offenders": []
+  },
+  {
+    "route": "/menu",
+    "width": 1920,
+    "pass": true,
+    "scrollWidth": 1905,
+    "viewport": 1920,
+    "offenders": []
+  },
+  {
+    "route": "/food/1",
+    "width": 1920,
+    "pass": true,
+    "scrollWidth": 1905,
+    "viewport": 1920,
+    "offenders": []
+  },
+  {
+    "route": "/favorites",
+    "width": 1920,
+    "pass": true,
+    "scrollWidth": 1905,
+    "viewport": 1920,
+    "offenders": []
+  },
+  {
+    "route": "/echo",
+    "width": 1920,
+    "pass": true,
+    "scrollWidth": 1905,
+    "viewport": 1920,
+    "offenders": []
+  },
+  {
+    "route": "/cart",
+    "width": 1920,
+    "pass": true,
+    "scrollWidth": 1905,
+    "viewport": 1920,
+    "offenders": []
+  },
+  {
+    "route": "/login",
+    "width": 1920,
+    "pass": true,
+    "scrollWidth": 1905,
+    "viewport": 1920,
+    "offenders": []
+  },
+  {
+    "route": "/addresses",
+    "width": 1920,
+    "pass": true,
+    "scrollWidth": 1905,
+    "viewport": 1920,
+    "offenders": []
+  },
+  {
+    "route": "/profile",
+    "width": 1920,
+    "pass": true,
+    "scrollWidth": 1905,
+    "viewport": 1920,
+    "offenders": []
+  },
+  {
+    "route": "/orders",
+    "width": 1920,
+    "pass": true,
+    "scrollWidth": 1905,
+    "viewport": 1920,
+    "offenders": []
+  },
+  {
+    "route": "/about",
+    "width": 1920,
+    "pass": true,
+    "scrollWidth": 1905,
+    "viewport": 1920,
+    "offenders": []
+  }
+]

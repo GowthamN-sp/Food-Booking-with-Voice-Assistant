@@ -4,7 +4,11 @@ import { AlertCircle, ArrowLeft, Banknote, Minus, Plus, Smartphone, Trash2 } fro
 import './CSS/Cart.css'
 import { GlobalStateContext } from '../context/GlobalStateContext'
 import { apiFetch } from '../config'
-import { foodImageSrc, formatINR, toAmount } from '../utils/currency'
+import { formatINR, toAmount } from '../utils/currency'
+import PaymentDialog from './PaymentDialog'
+import FoodImage from './FoodImage'
+import { isAvailable, quantityLimit } from '../utils/menu'
+import SavedAddressPicker from './v2/SavedAddressPicker'
 
 const loadRazorpay = () => new Promise((resolve, reject) => {
   if (window.Razorpay) return resolve(true)
@@ -24,13 +28,14 @@ const loadRazorpay = () => new Promise((resolve, reject) => {
 })
 
 const CartPage = () => {
-  const { isLoggedIn, user, foodData, updateQuantity, clearCart, foodError } = useContext(GlobalStateContext)
+  const { isLoggedIn, user, foodData, updateQuantity, clearCart, foodError, pendingFoodIds, deliveryAddress, selectDeliveryAddress } = useContext(GlobalStateContext)
   const cartItems = useMemo(() => foodData.filter(item => (Number(item.Quantity) || 0) > 0), [foodData])
   const total = useMemo(() => cartItems.reduce((sum, item) => sum + (toAmount(item.Price) ?? 0) * (Number(item.Quantity) || 0), 0), [cartItems])
   const hasInvalidPrice = cartItems.some(item => toAmount(item.Price) === null || toAmount(item.Price) <= 0)
   const [loading, setLoading] = useState(false)
   const [showPaymentModal, setShowPaymentModal] = useState(false)
-  const [address, setAddress] = useState('')
+  const [address, setAddress] = useState(deliveryAddress)
+  useEffect(() => { if (deliveryAddress) setAddress(deliveryAddress) }, [deliveryAddress])
   const [phone, setPhone] = useState('')
   const [error, setError] = useState('')
   const navigate = useNavigate()
@@ -152,7 +157,7 @@ const CartPage = () => {
       <div className="cart-page-heading"><span className="savora-eyebrow">YOUR SELECTION</span><h1>Your cart</h1><p>Review your items and delivery details before checkout.</p></div>
       {(error || foodError) && <div className="cart-alert" role="alert"><AlertCircle size={18} aria-hidden="true" /><span>{error || foodError}</span></div>}
       {!cartItems.length ? (
-        <section className="empty-cart savora-empty-cart"><div className="empty-cart-icon"><ShoppingBagFallback /></div><h2>Your cart is waiting for something delicious.</h2><p>Browse the menu and add a few favourites. Your cart will stay available while you explore.</p><button type="button" onClick={() => navigate('/#items')}>Explore the menu <span aria-hidden="true">→</span></button></section>
+        <section className="empty-cart savora-empty-cart"><div className="empty-cart-icon"><ShoppingBagFallback /></div><h2>Your cart is waiting for something delicious.</h2><p>Browse the menu and add a few favourites. Your cart will stay available while you explore.</p><button type="button" onClick={() => navigate('/menu')}>Explore the menu <span aria-hidden="true">→</span></button></section>
       ) : (
         <div className="savora-cart-layout">
           <section className="cart-items savora-cart-items" aria-label="Cart items">
@@ -160,25 +165,26 @@ const CartPage = () => {
               const quantity = Math.max(0, Number(item.Quantity) || 0)
               const unitPrice = toAmount(item.Price)
               return <article key={item.FoodID} className="cart-item savora-cart-item">
-                <img src={foodImageSrc(item.ImageName)} alt={item.FoodName} loading="lazy" onError={event => { event.currentTarget.onerror = null; event.currentTarget.src = '/food/default-food.svg' }} />
+                <FoodImage src={item.ImageName} alt={item.FoodName} loading="lazy" width="72" height="72" />
                 <div className="cart-item-details"><span className="cart-item-category">{item.Category || 'Menu item'}</span><h3>{item.FoodName}</h3><p>{unitPrice === null ? 'Price unavailable' : formatINR(unitPrice)} <span>each</span></p></div>
-                <div className="cart-item-quantity"><button type="button" onClick={() => updateQuantity(item.FoodID, -1)} aria-label={`Remove one ${item.FoodName}`} disabled={loading}><Minus size={15} /></button><span>{quantity}</span><button type="button" onClick={() => updateQuantity(item.FoodID, 1)} aria-label={`Add one ${item.FoodName}`} disabled={loading}><Plus size={15} /></button></div>
+                <div className="cart-item-quantity"><button type="button" onClick={() => updateQuantity(item.FoodID, -1)} aria-label={`Remove one ${item.FoodName}`} disabled={loading || pendingFoodIds.includes(Number(item.FoodID))}><Minus size={15} /></button><span>{quantity}</span><button type="button" onClick={() => updateQuantity(item.FoodID, 1)} aria-label={`Add one ${item.FoodName}`} disabled={loading || pendingFoodIds.includes(Number(item.FoodID)) || !isAvailable(item) || quantity >= quantityLimit(item)}><Plus size={15} /></button></div>
                 <strong className="cart-item-total">{unitPrice === null ? '—' : formatINR(unitPrice * quantity)}</strong>
-                <button type="button" className="remove-btn savora-remove-btn" onClick={() => updateQuantity(item.FoodID, -quantity)} aria-label={`Remove ${item.FoodName}`} disabled={loading}><Trash2 size={16} /><span>Remove</span></button>
+                <button type="button" className="remove-btn savora-remove-btn" onClick={() => updateQuantity(item.FoodID, -quantity)} aria-label={`Remove ${item.FoodName}`} disabled={loading || pendingFoodIds.includes(Number(item.FoodID))}><Trash2 size={16} /><span>Remove</span></button>
               </article>
             })}
-            <button type="button" className="cart-back-link" onClick={() => navigate('/#items')}><ArrowLeft size={16} /> Continue browsing</button>
+            <button type="button" className="cart-back-link" onClick={() => navigate('/menu')}><ArrowLeft size={16} /> Continue browsing</button>
           </section>
           <aside className="savora-checkout-card">
             <h2>Delivery details</h2>
-            <label className="savora-field"><span>Delivery address</span><textarea value={address} onChange={event => setAddress(event.target.value)} placeholder="House / flat, street, area, city, PIN code" minLength={10} maxLength={500} rows={3} required /></label>
+            {isLoggedIn && <SavedAddressPicker onSelect={setAddress} />}
+            <label className="savora-field"><span>Delivery address</span><textarea value={address} onBlur={() => { if (address.trim()) selectDeliveryAddress(address) }} onChange={event => setAddress(event.target.value)} placeholder="House / flat, street, area, city, PIN code" minLength={10} maxLength={500} rows={3} required /></label>
             <label className="savora-field"><span>Mobile number</span><input type="tel" inputMode="numeric" autoComplete="tel-national" value={phone} onChange={event => setPhone(event.target.value)} placeholder="10-digit Indian mobile number" maxLength={14} required /></label>
-            <div className="savora-summary"><div><span>Items ({cartItems.reduce((sum, item) => sum + (Number(item.Quantity) || 0), 0)})</span><strong>{formatINR(total)}</strong></div><div className="summary-note">Delivery fees, if applicable, are calculated by the service. No fee is added by this screen.</div><div className="summary-total"><span>Estimated total</span><strong>{hasInvalidPrice ? '—' : formatINR(total)}</strong></div><p className="summary-note">The server recalculates the payable amount from the current menu prices at checkout.</p></div>
-            <button type="button" className="checkout-btn savora-checkout-btn" onClick={() => { if (validateCheckout()) { setShowPaymentModal(true); window.location.hash = 'payment-modal' } }} disabled={loading || hasInvalidPrice}>{loading ? 'Processing…' : 'Continue to payment'}</button>
+            <div className="savora-summary"><div><span>Items ({cartItems.reduce((sum, item) => sum + (Number(item.Quantity) || 0), 0)})</span><strong>{formatINR(total)}</strong></div><div className="summary-note">Delivery charges, if applicable, are confirmed before payment.</div><div className="summary-total"><span>Estimated total</span><strong>{hasInvalidPrice ? '—' : formatINR(total)}</strong></div><p className="summary-note">Your final total is confirmed before payment.</p></div>
+            <button type="button" className="checkout-btn savora-checkout-btn" onClick={() => { if (validateCheckout()) { setShowPaymentModal(true); window.location.hash = 'payment-modal' } }} disabled={loading || hasInvalidPrice || pendingFoodIds.length > 0}>{loading ? 'Processing…' : 'Continue to payment'}</button>
           </aside>
         </div>
       )}
-      {showPaymentModal && <div className="payment-modal savora-payment-modal" id="payment-modal" role="dialog" aria-modal="true" aria-labelledby="payment-title"><div className="payment-modal-content"><span className="savora-eyebrow">SECURE CHECKOUT</span><h2 id="payment-title">Choose how to pay</h2><p className="payment-modal-total">Estimated total <strong>{formatINR(total)}</strong></p><button className="payment-option cod" type="button" onClick={handleCOD} disabled={loading}><Banknote size={19} aria-hidden="true" /><span><strong>Cash on Delivery</strong><small>Pay when your order arrives</small></span></button><button className="payment-option upi" type="button" onClick={handleRazorpay} disabled={loading}><Smartphone size={19} aria-hidden="true" /><span><strong>Pay online with Razorpay</strong><small>UPI, cards and methods enabled in your Razorpay account</small></span></button><button className="payment-option cancel" type="button" onClick={() => { setShowPaymentModal(false); window.location.hash = '' }} disabled={loading}>Back to cart</button>{loading && <p className="payment-processing" role="status">Preparing your order. Please don&apos;t refresh this page.</p>}</div></div>}
+      {showPaymentModal && <PaymentDialog locked={loading} onDismiss={() => { setShowPaymentModal(false); window.location.hash = '' }}><div className="payment-modal-content"><span className="savora-eyebrow">SECURE CHECKOUT</span><h2 id="payment-title">Choose how to pay</h2><p className="payment-modal-total">Estimated total <strong>{formatINR(total)}</strong></p><button className="payment-option cod" type="button" onClick={handleCOD} disabled={loading}><Banknote size={19} aria-hidden="true" /><span><strong>Cash on Delivery</strong><small>Pay when your order arrives</small></span></button><button className="payment-option upi" type="button" onClick={handleRazorpay} disabled={loading}><Smartphone size={19} aria-hidden="true" /><span><strong>Pay online with Razorpay</strong><small>UPI, cards and methods enabled in your Razorpay account</small></span></button><button className="payment-option cancel" type="button" onClick={() => { setShowPaymentModal(false); window.location.hash = '' }} disabled={loading}>Back to cart</button>{loading && <p className="payment-processing" role="status">Preparing your order. Please don&apos;t refresh this page.</p>}</div></PaymentDialog>}
     </main>
   )
 }

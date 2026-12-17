@@ -5,6 +5,7 @@ import './CSS/Orders.css'
 import { apiFetch } from '../config'
 import { GlobalStateContext } from '../context/GlobalStateContext'
 import { formatINR } from '../utils/currency'
+import ReorderButton from './v2/ReorderButton'
 
 const statusIcon = status => {
   const props = { size: 16, 'aria-hidden': true }
@@ -55,7 +56,7 @@ const OrdersPage = () => {
       {notice && <div className="savora-success-message" role="status"><CircleCheck size={18} />{notice}</div>}
       {error && <div className="savora-order-error" role="alert"><span>{error}</span><button type="button" onClick={() => { setLoading(true); fetchOrders() }}><RefreshCw size={15} /> Retry</button></div>}
       {loading ? <div className="orders-loading" role="status"><Clock3 size={20} />Loading your orders…</div> : orders.length === 0 ? (
-        <section className="no-orders savora-no-orders"><span className="empty-order-icon"><Package size={28} /></span><h2>No orders yet</h2><p>Your next favourite meal is waiting in the menu.</p><button type="button" onClick={() => navigate('/#items')}>Browse the menu <span aria-hidden="true">→</span></button></section>
+        <section className="no-orders savora-no-orders"><span className="empty-order-icon"><Package size={28} /></span><h2>No orders yet</h2><p>Your next favourite meal is waiting in the menu.</p><button type="button" onClick={() => navigate('/menu')}>Browse the menu <span aria-hidden="true">→</span></button></section>
       ) : <div className="orders-list">{orders.map(order => {
         const items = Array.isArray(order.items) ? order.items : []
         const status = order.order_status || 'placed'
@@ -64,6 +65,7 @@ const OrdersPage = () => {
           <div className="order-items">{items.map((item, index) => <div key={`${item.food_id || item.name}-${index}`} className="order-item"><span className="item-name">{item.name || item.FoodName || 'Menu item'}</span><span className="item-quantity">×{Number(item.quantity ?? item.Quantity) || 1}</span><span className="item-price">{formatINR(item.price ?? item.Price)}</span></div>)}</div>
           {order.delivery_address && <p className="order-delivery-address"><strong>Deliver to:</strong> {order.delivery_address}</p>}
           <div className="order-footer"><div className="order-total">Total: <span>{formatINR(order.total_amount)}</span></div><div className="order-payment"><span>{order.payment_method === 'COD' ? 'Cash on Delivery' : 'Razorpay'}</span><small className={`payment-status payment-${String(order.payment_status || 'pending').replace(/[^a-z_]/g, '')}`}>{String(order.payment_status || 'pending').replaceAll('_', ' ')}</small></div></div>
+          <ReorderButton items={items} />
         </article>
       })}</div>}
       <p className="orders-refresh-note"><RefreshCw size={13} /> Order status refreshes every 30 seconds while this page is open.</p>

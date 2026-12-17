@@ -1,0 +1,452 @@
+[
+  {
+    "filename": "bbq-chicken-pizza.jpg",
+    "dimensions": [
+      720,
+      720
+    ],
+    "bytes": 89097,
+    "corner": [
+      252,
+      249,
+      240
+    ],
+    "assessment": "Existing square cutout on cream; frame with contain to retain the dish. No visible watermark in contact-sheet review.",
+    "replacement_priority": "High: horizontal line baked into upper background; clean source required."
+  },
+  {
+    "filename": "butter-chicken.jpg",
+    "dimensions": [
+      720,
+      720
+    ],
+    "bytes": 67111,
+    "corner": [
+      251,
+      248,
+      239
+    ],
+    "assessment": "Existing square cutout on cream; frame with contain to retain the dish. No visible watermark in contact-sheet review.",
+    "replacement_priority": "High: visibly soft or enlarged source; sharper original required."
+  },
+  {
+    "filename": "cheese-burst-burger.jpg",
+    "dimensions": [
+      720,
+      720
+    ],
+    "bytes": 72463,
+    "corner": [
+      247,
+      249,
+      246
+    ],
+    "assessment": "Existing square cutout on cream; frame with contain to retain the dish. No visible watermark in contact-sheet review.",
+    "replacement_priority": "High: visibly soft or enlarged source; sharper original required."
+  },
+  {
+    "filename": "chicken-65.jpg",
+    "dimensions": [
+      720,
+      720
+    ],
+    "bytes": 70504,
+    "corner": [
+      252,
+      249,
+      242
+    ],
+    "assessment": "Existing square cutout on cream; frame with contain to retain the dish. No visible watermark in contact-sheet review.",
+    "replacement_priority": "High: horizontal line baked into upper background; clean source required."
+  },
+  {
+    "filename": "chicken-biryani.jpg",
+    "dimensions": [
+      720,
+      720
+    ],
+    "bytes": 92088,
+    "corner": [
+      251,
+      248,
+      241
+    ],
+    "assessment": "Existing square cutout on cream; frame with contain to retain the dish. No visible watermark in contact-sheet review.",
+    "replacement_priority": "Optional: review higher-resolution original for larger displays."
+  },
+  {
+    "filename": "chicken-burger.jpg",
+    "dimensions": [
+      720,
+      720
+    ],
+    "bytes": 80282,
+    "corner": [
+      251,
+      248,
+      241
+    ],
+    "assessment": "Existing square cutout on cream; frame with contain to retain the dish. No visible watermark in contact-sheet review.",
+    "replacement_priority": "Optional: review higher-resolution original for larger displays."
+  },
+  {
+    "filename": "chocolate-brownie.jpg",
+    "dimensions": [
+      720,
+      720
+    ],
+    "bytes": 99318,
+    "corner": [
+      255,
+      255,
+      255
+    ],
+    "assessment": "Existing square cutout on cream; frame with contain to retain the dish. No visible watermark in contact-sheet review.",
+    "replacement_priority": "Optional: review higher-resolution original for larger displays."
+  },
+  {
+    "filename": "classic-cheese-burger.jpg",
+    "dimensions": [
+      720,
+      720
+    ],
+    "bytes": 70908,
+    "corner": [
+      251,
+      248,
+      241
+    ],
+    "assessment": "Existing square cutout on cream; frame with contain to retain the dish. No visible watermark in contact-sheet review.",
+    "replacement_priority": "High: horizontal line baked into upper background; clean source required."
+  },
+  {
+    "filename": "cold-coffee.jpg",
+    "dimensions": [
+      720,
+      720
+    ],
+    "bytes": 45641,
+    "corner": [
+      250,
+      247,
+      238
+    ],
+    "assessment": "Existing square cutout on cream; frame with contain to retain the dish. No visible watermark in contact-sheet review.",
+    "replacement_priority": "Optional: review higher-resolution original for larger displays."
+  },
+  {
+    "filename": "crispy-chicken-burger.jpg",
+    "dimensions": [
+      720,
+      720
+    ],
+    "bytes": 76052,
+    "corner": [
+      251,
+      248,
+      241
+    ],
+    "assessment": "Existing square cutout on cream; frame with contain to retain the dish. No visible watermark in contact-sheet review.",
+    "replacement_priority": "Optional: review higher-resolution original for larger displays."
+  },
+  {
+    "filename": "farmhouse-pizza.jpg",
+    "dimensions": [
+      720,
+      720
+    ],
+    "bytes": 85436,
+    "corner": [
+      251,
+      248,
+      239
+    ],
+    "assessment": "Existing square cutout on cream; frame with contain to retain the dish. No visible watermark in contact-sheet review.",
+    "replacement_priority": "Optional: review higher-resolution original for larger displays."
+  },
+  {
+    "filename": "fresh-lime-soda.jpg",
+    "dimensions": [
+      720,
+      720
+    ],
+    "bytes": 49791,
+    "corner": [
+      249,
+      246,
+      239
+    ],
+    "assessment": "Existing square cutout on cream; frame with contain to retain the dish. No visible watermark in contact-sheet review.",
+    "replacement_priority": "Optional: review higher-resolution original for larger displays."
+  },
+  {
+    "filename": "gobi-manchurian.jpg",
+    "dimensions": [
+      720,
+      720
+    ],
+    "bytes": 75361,
+    "corner": [
+      253,
+      248,
+      242
+    ],
+    "assessment": "Existing square cutout on cream; frame with contain to retain the dish. No visible watermark in contact-sheet review.",
+    "replacement_priority": "High: horizontal line baked into upper background; clean source required."
+  },
+  {
+    "filename": "gulab-jamun.jpg",
+    "dimensions": [
+      720,
+      720
+    ],
+    "bytes": 59224,
+    "corner": [
+      253,
+      250,
+      241
+    ],
+    "assessment": "Existing square cutout on cream; frame with contain to retain the dish. No visible watermark in contact-sheet review.",
+    "replacement_priority": "Optional: review higher-resolution original for larger displays."
+  },
+  {
+    "filename": "idli-vada-combo.jpg",
+    "dimensions": [
+      720,
+      720
+    ],
+    "bytes": 57367,
+    "corner": [
+      251,
+      246,
+      240
+    ],
+    "assessment": "Existing square cutout on cream; frame with contain to retain the dish. No visible watermark in contact-sheet review.",
+    "replacement_priority": "Optional: review higher-resolution original for larger displays."
+  },
+  {
+    "filename": "mango-lassi.jpg",
+    "dimensions": [
+      720,
+      720
+    ],
+    "bytes": 40735,
+    "corner": [
+      249,
+      246,
+      239
+    ],
+    "assessment": "Existing square cutout on cream; frame with contain to retain the dish. No visible watermark in contact-sheet review.",
+    "replacement_priority": "Optional: review higher-resolution original for larger displays."
+  },
+  {
+    "filename": "margherita-pizza.jpg",
+    "dimensions": [
+      720,
+      720
+    ],
+    "bytes": 79381,
+    "corner": [
+      251,
+      248,
+      241
+    ],
+    "assessment": "Existing square cutout on cream; frame with contain to retain the dish. No visible watermark in contact-sheet review.",
+    "replacement_priority": "Optional: review higher-resolution original for larger displays."
+  },
+  {
+    "filename": "masala-dosa.jpg",
+    "dimensions": [
+      720,
+      720
+    ],
+    "bytes": 64705,
+    "corner": [
+      252,
+      249,
+      242
+    ],
+    "assessment": "Existing square cutout on cream; frame with contain to retain the dish. No visible watermark in contact-sheet review.",
+    "replacement_priority": "Optional: review higher-resolution original for larger displays."
+  },
+  {
+    "filename": "mexican-green-wave-pizza.jpg",
+    "dimensions": [
+      720,
+      720
+    ],
+    "bytes": 86598,
+    "corner": [
+      251,
+      248,
+      241
+    ],
+    "assessment": "Existing square cutout on cream; frame with contain to retain the dish. No visible watermark in contact-sheet review.",
+    "replacement_priority": "Optional: review higher-resolution original for larger displays."
+  },
+  {
+    "filename": "mutton-biryani.jpg",
+    "dimensions": [
+      720,
+      720
+    ],
+    "bytes": 81365,
+    "corner": [
+      252,
+      247,
+      241
+    ],
+    "assessment": "Existing square cutout on cream; frame with contain to retain the dish. No visible watermark in contact-sheet review.",
+    "replacement_priority": "Optional: review higher-resolution original for larger displays."
+  },
+  {
+    "filename": "obbattu.jpg",
+    "dimensions": [
+      720,
+      720
+    ],
+    "bytes": 74070,
+    "corner": [
+      251,
+      248,
+      241
+    ],
+    "assessment": "Existing square cutout on cream; frame with contain to retain the dish. No visible watermark in contact-sheet review.",
+    "replacement_priority": "Optional: review higher-resolution original for larger displays."
+  },
+  {
+    "filename": "paneer-butter-masala.jpg",
+    "dimensions": [
+      720,
+      720
+    ],
+    "bytes": 72357,
+    "corner": [
+      252,
+      249,
+      240
+    ],
+    "assessment": "Existing square cutout on cream; frame with contain to retain the dish. No visible watermark in contact-sheet review.",
+    "replacement_priority": "High: visibly soft or enlarged source; sharper original required."
+  },
+  {
+    "filename": "paneer-dosa.jpg",
+    "dimensions": [
+      720,
+      720
+    ],
+    "bytes": 68412,
+    "corner": [
+      252,
+      249,
+      242
+    ],
+    "assessment": "Existing square cutout on cream; frame with contain to retain the dish. No visible watermark in contact-sheet review.",
+    "replacement_priority": "Optional: review higher-resolution original for larger displays."
+  },
+  {
+    "filename": "paneer-tikka-pizza.jpg",
+    "dimensions": [
+      720,
+      720
+    ],
+    "bytes": 78029,
+    "corner": [
+      251,
+      248,
+      239
+    ],
+    "assessment": "Existing square cutout on cream; frame with contain to retain the dish. No visible watermark in contact-sheet review.",
+    "replacement_priority": "Optional: review higher-resolution original for larger displays."
+  },
+  {
+    "filename": "paneer-tikka.jpg",
+    "dimensions": [
+      720,
+      720
+    ],
+    "bytes": 71874,
+    "corner": [
+      251,
+      248,
+      241
+    ],
+    "assessment": "Existing square cutout on cream; frame with contain to retain the dish. No visible watermark in contact-sheet review.",
+    "replacement_priority": "Optional: review higher-resolution original for larger displays."
+  },
+  {
+    "filename": "pepperoni-pizza.jpg",
+    "dimensions": [
+      720,
+      720
+    ],
+    "bytes": 83405,
+    "corner": [
+      252,
+      249,
+      242
+    ],
+    "assessment": "Existing square cutout on cream; frame with contain to retain the dish. No visible watermark in contact-sheet review.",
+    "replacement_priority": "Optional: review higher-resolution original for larger displays."
+  },
+  {
+    "filename": "south-indian-thali.jpg",
+    "dimensions": [
+      720,
+      720
+    ],
+    "bytes": 108886,
+    "corner": [
+      53,
+      33,
+      26
+    ],
+    "assessment": "Existing square cutout on cream; frame with contain to retain the dish. No visible watermark in contact-sheet review.",
+    "replacement_priority": "Optional: review higher-resolution original for larger displays."
+  },
+  {
+    "filename": "vangibath.jpg",
+    "dimensions": [
+      720,
+      720
+    ],
+    "bytes": 88575,
+    "corner": [
+      252,
+      249,
+      242
+    ],
+    "assessment": "Existing square cutout on cream; frame with contain to retain the dish. No visible watermark in contact-sheet review.",
+    "replacement_priority": "Optional: review higher-resolution original for larger displays."
+  },
+  {
+    "filename": "veggie-burger.jpg",
+    "dimensions": [
+      720,
+      720
+    ],
+    "bytes": 112960,
+    "corner": [
+      55,
+      28,
+      9
+    ],
+    "assessment": "Existing square cutout on cream; frame with contain to retain the dish. No visible watermark in contact-sheet review.",
+    "replacement_priority": "Optional: review higher-resolution original for larger displays."
+  },
+  {
+    "filename": "veggie-supreme-burger.jpg",
+    "dimensions": [
+      720,
+      720
+    ],
+    "bytes": 74749,
+    "corner": [
+      252,
+      249,
+      242
+    ],
+    "assessment": "Existing square cutout on cream; frame with contain to retain the dish. No visible watermark in contact-sheet review.",
+    "replacement_priority": "High: horizontal line baked into upper background; clean source required."
+  }
+]

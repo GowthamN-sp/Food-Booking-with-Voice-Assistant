@@ -1,16 +1,21 @@
 import { Outlet } from 'react-router-dom'
 import { GlobalStateProvider } from './context/GlobalStateContext'
 import Navbar from './components/Navbar'
-import VoiceAssistant from './components/VoiceAssistant'
 import Footer from './components/Footer'
+import MobileTabBar from './components/v2/MobileTabBar'
+import VoiceInputProvider from './context/VoiceInputProvider'
+import HandsFreeControl from './components/v2/HandsFreeControl'
 
 const App = () => {
   return (
     <GlobalStateProvider>
-      <Navbar />
-      <Outlet />
-      <VoiceAssistant />
-      <Footer />
+      <VoiceInputProvider>
+        <Navbar />
+        <HandsFreeControl />
+        <div id="main-content" tabIndex={-1}><Outlet /></div>
+        <MobileTabBar />
+        <Footer />
+      </VoiceInputProvider>
     </GlobalStateProvider>
   )
 }

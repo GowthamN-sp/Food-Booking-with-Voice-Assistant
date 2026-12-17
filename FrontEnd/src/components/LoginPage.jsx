@@ -55,7 +55,7 @@ const LoginPage = () => {
         <p>Sign in to manage your orders, keep your cart connected to your account, and enjoy voice-assisted ordering with Echo.</p>
         <Link to="/" className="login-back-link">Explore the menu first <span aria-hidden="true">→</span></Link>
       </section>
-      <form onSubmit={handleSubmit} className="login-card" noValidate>
+      <form onSubmit={handleSubmit} className="login-card">
         <div className="login-card-heading">
           <span className="login-mark"><LockKeyhole size={22} aria-hidden="true" /></span>
           <h2>{isLogin ? 'Welcome back' : 'Create your account'}</h2>
@@ -78,7 +78,7 @@ const LoginPage = () => {
         </label>
         <button type="submit" className="login-button" disabled={submitting}>{submitting ? 'Please wait…' : isLogin ? 'Sign in' : 'Create account'}</button>
         <p className="login-toggle">{isLogin ? 'New to Savora?' : 'Already have an account?'} <button type="button" onClick={() => { setIsLogin(v => !v); setError('') }}>{isLogin ? 'Create an account' : 'Sign in'}</button></p>
-        <p className="login-security-note">Your password is processed by the Savora backend; never share it with the voice assistant.</p>
+        <p className="login-security-note">Keep your password private. Echo will never ask for it.</p>
       </form>
     </main>
   )

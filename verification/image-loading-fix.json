@@ -1,0 +1,193 @@
+{
+  "cause": "Frontend uses port 5174 while backend previously allowed only port 5173.",
+  "origin": "http://localhost:5174",
+  "menu_status": 200,
+  "menu_cors_header": "http://localhost:5174",
+  "menu_items": 30,
+  "valid_image_responses": 30,
+  "cart_preflight": 200,
+  "unapproved_origin_blocked": true,
+  "backend_regressions_passed": 44,
+  "images": [
+    {
+      "food": "Cheese Burst Burger",
+      "image": "/food/cheese-burst-burger.jpg",
+      "status": 200,
+      "content_type": "image/jpeg"
+    },
+    {
+      "food": "Chicken Burger",
+      "image": "/food/chicken-burger.jpg",
+      "status": 200,
+      "content_type": "image/jpeg"
+    },
+    {
+      "food": "Classic Cheese Burger",
+      "image": "/food/classic-cheese-burger.jpg",
+      "status": 200,
+      "content_type": "image/jpeg"
+    },
+    {
+      "food": "Crispy Chicken Burger",
+      "image": "/food/crispy-chicken-burger.jpg",
+      "status": 200,
+      "content_type": "image/jpeg"
+    },
+    {
+      "food": "Veggie Burger",
+      "image": "/food/veggie-burger.jpg",
+      "status": 200,
+      "content_type": "image/jpeg"
+    },
+    {
+      "food": "Veggie Supreme Burger",
+      "image": "/food/veggie-supreme-burger.jpg",
+      "status": 200,
+      "content_type": "image/jpeg"
+    },
+    {
+      "food": "Chocolate Brownie",
+      "image": "/food/chocolate-brownie.jpg",
+      "status": 200,
+      "content_type": "image/jpeg"
+    },
+    {
+      "food": "Gulab Jamun",
+      "image": "/food/gulab-jamun.jpg",
+      "status": 200,
+      "content_type": "image/jpeg"
+    },
+    {
+      "food": "Obbattu",
+      "image": "/food/obbattu.jpg",
+      "status": 200,
+      "content_type": "image/jpeg"
+    },
+    {
+      "food": "Cold Coffee",
+      "image": "/food/cold-coffee.jpg",
+      "status": 200,
+      "content_type": "image/jpeg"
+    },
+    {
+      "food": "Fresh Lime Soda",
+      "image": "/food/fresh-lime-soda.jpg",
+      "status": 200,
+      "content_type": "image/jpeg"
+    },
+    {
+      "food": "Mango Lassi",
+      "image": "/food/mango-lassi.jpg",
+      "status": 200,
+      "content_type": "image/jpeg"
+    },
+    {
+      "food": "Butter Chicken",
+      "image": "/food/butter-chicken.jpg",
+      "status": 200,
+      "content_type": "image/jpeg"
+    },
+    {
+      "food": "Chicken Biryani",
+      "image": "/food/chicken-biryani.jpg",
+      "status": 200,
+      "content_type": "image/jpeg"
+    },
+    {
+      "food": "Mutton Biryani",
+      "image": "/food/mutton-biryani.jpg",
+      "status": 200,
+      "content_type": "image/jpeg"
+    },
+    {
+      "food": "Paneer Butter Masala",
+      "image": "/food/paneer-butter-masala.jpg",
+      "status": 200,
+      "content_type": "image/jpeg"
+    },
+    {
+      "food": "South Indian Thali",
+      "image": "/food/south-indian-thali.jpg",
+      "status": 200,
+      "content_type": "image/jpeg"
+    },
+    {
+      "food": "Vangibath",
+      "image": "/food/vangibath.jpg",
+      "status": 200,
+      "content_type": "image/jpeg"
+    },
+    {
+      "food": "BBQ Chicken Pizza",
+      "image": "/food/bbq-chicken-pizza.jpg",
+      "status": 200,
+      "content_type": "image/jpeg"
+    },
+    {
+      "food": "Farmhouse Pizza",
+      "image": "/food/farmhouse-pizza.jpg",
+      "status": 200,
+      "content_type": "image/jpeg"
+    },
+    {
+      "food": "Margherita Pizza",
+      "image": "/food/margherita-pizza.jpg",
+      "status": 200,
+      "content_type": "image/jpeg"
+    },
+    {
+      "food": "Mexican Green Wave Pizza",
+      "image": "/food/mexican-green-wave-pizza.jpg",
+      "status": 200,
+      "content_type": "image/jpeg"
+    },
+    {
+      "food": "Paneer Tikka Pizza",
+      "image": "/food/paneer-tikka-pizza.jpg",
+      "status": 200,
+      "content_type": "image/jpeg"
+    },
+    {
+      "food": "Pepperoni Pizza",
+      "image": "/food/pepperoni-pizza.jpg",
+      "status": 200,
+      "content_type": "image/jpeg"
+    },
+    {
+      "food": "Chicken 65",
+      "image": "/food/chicken-65.jpg",
+      "status": 200,
+      "content_type": "image/jpeg"
+    },
+    {
+      "food": "Gobi Manchurian",
+      "image": "/food/gobi-manchurian.jpg",
+      "status": 200,
+      "content_type": "image/jpeg"
+    },
+    {
+      "food": "Masala Dosa",
+      "image": "/food/masala-dosa.jpg",
+      "status": 200,
+      "content_type": "image/jpeg"
+    },
+    {
+      "food": "Paneer Tikka",
+      "image": "/food/paneer-tikka.jpg",
+      "status": 200,
+      "content_type": "image/jpeg"
+    },
+    {
+      "food": "Idli Vada Combo",
+      "image": "/food/idli-vada-combo.jpg",
+      "status": 200,
+      "content_type": "image/jpeg"
+    },
+    {
+      "food": "Paneer Dosa",
+      "image": "/food/paneer-dosa.jpg",
+      "status": 200,
+      "content_type": "image/jpeg"
+    }
+  ]
+}
