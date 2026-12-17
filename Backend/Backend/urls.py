@@ -19,12 +19,17 @@ URL configuration for Backend project.
 """
 from django.contrib import admin
 from django.urls import path
-from app import views
+from app import views, v2_api, v2_stream
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', views.get_food_items),
     path('health/', views.health_check),
+    path('v2/favorites/', v2_api.favorites),
+    path('v2/addresses/', v2_api.addresses),
+    path('v2/echo/', v2_api.echo_chat),
+    path('v2/echo/history/', v2_api.echo_history),
+    path('v2/echo/stream/', v2_stream.echo_stream),
     path('voice/', views.process_voice),
     path('update-quantity/<int:food_id>/', views.update_quantity),
     path('login/', views.login_user),

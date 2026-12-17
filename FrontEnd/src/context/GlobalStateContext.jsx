@@ -1,7 +1,10 @@
 import PropTypes from 'prop-types'
-import { createContext, useState, useEffect, useCallback, useMemo } from 'react'
+import { createContext, useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { apiFetch } from '../config'
+import { isAvailable, quantityLimit } from '../utils/menu'
+
+const readSaved = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback } catch { return fallback } }
 
 export const GlobalStateContext = createContext(null)
 
@@ -36,11 +39,61 @@ export const GlobalStateProvider = ({ children }) => {
   const [foodData, setFoodData] = useState([])
   const [foodError, setFoodError] = useState('')
   const navigate = useNavigate()
+  const pendingRequests = useRef(new Set())
+  const [pendingFoodIds, setPendingFoodIds] = useState([])
+  const accountKey = isLoggedIn ? `user:${user?.user_id}` : 'guest'
+  const favoriteKey = `savora:favorites:${accountKey}`
+  const addressKey = `savora:delivery:${accountKey}`
+  const [favoriteIds, setFavoriteIds] = useState(() => readSaved(favoriteKey, []))
+  const [favoriteNotice, setFavoriteNotice] = useState('')
+  const favoriteRequests = useRef(new Set())
+  const [deliveryAddress, setDeliveryAddress] = useState(() => readSaved(addressKey, ''))
+  const selectDeliveryAddress = useCallback(value => {
+    const address = String(value || '').trim()
+    setDeliveryAddress(address)
+    localStorage.setItem(addressKey, JSON.stringify(address))
+  }, [addressKey])
+
+  useEffect(() => {
+    let active = true
+    const saved = readSaved(favoriteKey, [])
+    setFavoriteIds(Array.isArray(saved) ? saved.map(Number) : [])
+    setDeliveryAddress(readSaved(addressKey, ''))
+    setFavoriteNotice('')
+    if (isLoggedIn) apiFetch('/v2/favorites/').then(async response => {
+      if (!response.ok) throw Error()
+      const data = await response.json()
+      if (active && Array.isArray(data.foodIds)) {
+        setFavoriteIds(data.foodIds.map(Number))
+        localStorage.setItem(favoriteKey, JSON.stringify(data.foodIds))
+      }
+    }).catch(() => { if (active) setFavoriteNotice('Showing saved favorites on this device. Account sync is unavailable.') })
+    return () => { active = false }
+  }, [favoriteKey, addressKey, isLoggedIn])
+
+  const toggleFavorite = async foodId => {
+    const id = Number(foodId)
+    if (favoriteRequests.current.has(id)) return
+    favoriteRequests.current.add(id)
+    const add = !favoriteIds.includes(id)
+    const next = add ? [...favoriteIds, id] : favoriteIds.filter(value => value !== id)
+    setFavoriteIds(next)
+    localStorage.setItem(favoriteKey, JSON.stringify(next))
+    setFavoriteNotice(add ? 'Dish saved to favorites.' : 'Dish removed from favorites.')
+    try {
+      if (isLoggedIn) {
+        const response = await apiFetch('/v2/favorites/', { method: add ? 'POST' : 'DELETE', body: JSON.stringify({ foodId: id }) })
+        if (!response.ok) throw Error()
+      }
+    } catch { setFavoriteNotice('Favorite saved on this device, but could not sync to your account.') }
+    finally { favoriteRequests.current.delete(id) }
+  }
 
   const cartCount = useMemo(() => foodData.reduce((sum, item) => sum + Math.max(0, Number(item.Quantity) || 0), 0), [foodData])
   const displayCart = cartCount > 0
 
   const fetchFoodData = useCallback(async () => {
+    setLoading(true)
     setFoodError('')
     try {
       const response = await apiFetch(`/?sessionId=${encodeURIComponent(sessionId)}`)
@@ -72,11 +125,14 @@ export const GlobalStateProvider = ({ children }) => {
     if (!Number.isInteger(id) || !Number.isInteger(change) || change === 0) return false
     const current = foodData.find(item => Number(item.FoodID) === id)
     if (!current) return false
+    if (pendingRequests.current.has(id)) return false
     const optimistic = Math.max(0, (Number(current.Quantity) || 0) + change)
-    if (optimistic > 25) {
-      setFoodError('You can add up to 25 of one menu item.')
+    if (change > 0 && (!isAvailable(current) || optimistic > quantityLimit(current))) {
+      setFoodError(`This dish is unavailable or its quantity limit (${quantityLimit(current)}) has been reached.`)
       return false
     }
+    pendingRequests.current.add(id)
+    setPendingFoodIds([...pendingRequests.current])
     setFoodData(prev => prev.map(item => Number(item.FoodID) === id ? { ...item, Quantity: optimistic } : item))
     setFoodError('')
     try {
@@ -91,9 +147,12 @@ export const GlobalStateProvider = ({ children }) => {
       setFoodData(prev => prev.map(item => Number(item.FoodID) === id ? { ...item, Quantity: Number(data.newQuantity ?? optimistic) } : item))
       return true
     } catch (error) {
-      setFoodError(error.message || 'Could not update the cart. Please try again.')
       await fetchFoodData()
+      setFoodError(error.message || 'Could not update the cart. Please try again.')
       return false
+    } finally {
+      pendingRequests.current.delete(id)
+      setPendingFoodIds([...pendingRequests.current])
     }
   }, [foodData, isLoggedIn, user, sessionId, fetchFoodData])
 
@@ -159,6 +218,7 @@ export const GlobalStateProvider = ({ children }) => {
     Togg, setTogg, user, setUser, isLoggedIn, setIsLoggedIn, loading,
     sessionId, logout, login, updateQuantity, clearCart, foodData,
     fetchFoodData, foodError, cartCount, displayCart,
+    pendingFoodIds, favoriteIds, favoriteNotice, toggleFavorite, deliveryAddress, selectDeliveryAddress,
   }
 
   return <GlobalStateContext.Provider value={value}>{children}</GlobalStateContext.Provider>

@@ -92,3 +92,7 @@ class RateLimitBucket(models.Model):
     key = models.CharField(max_length=100, primary_key=True)
     window = models.BigIntegerField(default=0)
     count = models.PositiveIntegerField(default=0)
+
+
+# Savora V2 additive models; legacy menu, users, carts and orders are untouched.
+from .v2_models import Favorite, SavedAddress, EchoMessage  # noqa: E402,F401

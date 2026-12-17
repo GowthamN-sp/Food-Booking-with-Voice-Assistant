@@ -1,0 +1,69 @@
+{
+  "date": "2026-12-17",
+  "frontend": {
+    "lint": "passed",
+    "build": "passed",
+    "build_api_origin": "http://127.0.0.1:8000",
+    "css_kB": 37.58,
+    "js_kB": 323.33,
+    "targeted_tests": {
+      "passed": 8,
+      "failed": 0
+    },
+    "npm_audit": {
+      "vulnerabilities": 0,
+      "patched_package": "semver",
+      "before": "6.3.1",
+      "after": "6.3.2"
+    }
+  },
+  "backend": {
+    "system_check": "passed; no issues",
+    "migration_check": "passed; no changes detected",
+    "tests_passed": 40,
+    "tests_failed": 0,
+    "database": "isolated in-memory SQLite using Backend.test_settings"
+  },
+  "local_health": {
+    "frontend": "HTTP 200",
+    "backend": "HTTP 200; 30 menu dishes"
+  },
+  "browser": {
+    "date": "2026-12-15",
+    "layout_checks": 108,
+    "functional_fixture_flows": 19,
+    "errors": 0,
+    "widths": [
+      320,
+      375,
+      390,
+      430,
+      768,
+      1024,
+      1280,
+      1440,
+      1920
+    ],
+    "live_flows_passed": 5,
+    "source": "browser-results.json and live-functional-results.json",
+    "latest_browser_attempt": "2026-12-17; stopped by physical Escape key",
+    "final_changes_not_rechecked_in_browser": [
+      "empty narration tool-summary fallback",
+      "navigation section selection on detail and account subpages",
+      "additional fixture cases for visible cart errors, populated favorites, and selected delivery location"
+    ]
+  },
+  "screenshots": {
+    "available": [
+      "before-desktop-menu.png",
+      "before-mobile-menu.png",
+      "before-mobile-echo.png",
+      "after-mobile-echo.png"
+    ],
+    "missing": [
+      "after-desktop-menu.png",
+      "after-mobile-menu.png"
+    ],
+    "reason": "Computer Use stopped by the physical Escape key during resumed verification."
+  }
+}

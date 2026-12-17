@@ -1,0 +1,12 @@
+{
+  "scope": "live Django and Groq guest session",
+  "flows": [
+    {
+      "name": "Live budget response is clean and has menu cards",
+      "pass": true,
+      "details": "Here\u2019s a meal that fits your budget:Subtotal: \u20b9159.00 (delivery not included)All prices and availability are taken from the verified result. If you need ingredient or allergen details, I can\u2019t confirm them from this data."
+    }
+  ],
+  "started": "2026-12-15T17:13:00.136Z",
+  "phase": "meal-ready"
+}
